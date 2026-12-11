@@ -1,5 +1,6 @@
 package com.mohdrehan.phone2pad
 
+import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,7 +34,7 @@ enum class ControllerButton {
  * Local controller state for rendering and touch verification.
  * No events leave the device in this milestone.
  */
-class ControllerInputState {
+class ControllerInputState(private val preferences: SharedPreferences) {
     val pressedButtons = mutableStateMapOf<ControllerButton, Boolean>()
 
     var leftStickValue by mutableStateOf(Offset.Zero)
@@ -47,6 +48,12 @@ class ControllerInputState {
     var activeTouchPoints by mutableIntStateOf(0)
         private set
     var lastTouchpadGesture by mutableStateOf("Touchpad idle")
+        private set
+    var hapticsEnabled by mutableStateOf(preferences.getBoolean(PREFERENCE_HAPTICS, true))
+        private set
+    var clickSoundsEnabled by mutableStateOf(preferences.getBoolean(PREFERENCE_CLICK_SOUNDS, false))
+        private set
+    var stickDeadZone by mutableFloatStateOf(preferences.getFloat(PREFERENCE_STICK_DEAD_ZONE, 0.08f))
         private set
 
     fun setButton(button: ControllerButton, isPressed: Boolean) {
@@ -73,6 +80,31 @@ class ControllerInputState {
         rightTriggerValue = value.coerceIn(0f, 1f)
     }
 
+    fun updateHapticsEnabled(enabled: Boolean) {
+        hapticsEnabled = enabled
+        preferences.edit().putBoolean(PREFERENCE_HAPTICS, enabled).apply()
+    }
+
+    fun updateClickSoundsEnabled(enabled: Boolean) {
+        clickSoundsEnabled = enabled
+        preferences.edit().putBoolean(PREFERENCE_CLICK_SOUNDS, enabled).apply()
+    }
+
+    fun updateStickDeadZone(value: Float) {
+        stickDeadZone = value.coerceIn(0f, 0.3f)
+        preferences.edit().putFloat(PREFERENCE_STICK_DEAD_ZONE, stickDeadZone).apply()
+    }
+
+    fun setDirectionalButtons(buttons: Set<ControllerButton>) {
+        DIRECTIONAL_BUTTONS.forEach { button ->
+            if (button in buttons) {
+                pressedButtons[button] = true
+            } else {
+                pressedButtons.remove(button)
+            }
+        }
+    }
+
     fun setTouchpad(points: Int, gesture: String? = null) {
         activeTouchPoints = points.coerceAtLeast(0)
         if (gesture != null) lastTouchpadGesture = gesture
@@ -87,3 +119,14 @@ class ControllerInputState {
         activeTouchPoints = 0
     }
 }
+
+private val DIRECTIONAL_BUTTONS = setOf(
+    ControllerButton.DPAD_UP,
+    ControllerButton.DPAD_DOWN,
+    ControllerButton.DPAD_LEFT,
+    ControllerButton.DPAD_RIGHT
+)
+
+private const val PREFERENCE_HAPTICS = "controller_haptics_enabled"
+private const val PREFERENCE_CLICK_SOUNDS = "controller_click_sounds_enabled"
+private const val PREFERENCE_STICK_DEAD_ZONE = "controller_stick_dead_zone"
