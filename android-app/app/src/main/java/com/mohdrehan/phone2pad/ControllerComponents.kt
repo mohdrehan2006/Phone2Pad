@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -588,7 +589,8 @@ private fun FaceButton(
         accent = color,
         input = input,
         onPressed = { input.setButton(button, it) },
-        fontSize = 34.sp
+        fontSize = 34.sp,
+        metallicRing = true
     )
 }
 
@@ -609,7 +611,12 @@ private fun CenterControl(
         shape = shape,
         input = input,
         onPressed = { input.setButton(button, it) },
-        fontSize = if (label == "PS") 19.sp else 20.sp
+        fontSize = if (label == "PS") 19.sp else 20.sp,
+        subLabel = when (description) {
+            "Share" -> "SHARE"
+            "Options" -> "OPTIONS"
+            else -> null
+        }
     )
 }
 
@@ -623,7 +630,9 @@ private fun TactileSurface(
     input: ControllerInputState,
     accent: Color = NeonBlue,
     onPressed: (Boolean) -> Unit,
-    fontSize: androidx.compose.ui.unit.TextUnit
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    subLabel: String? = null,
+    metallicRing: Boolean = false
 ) {
     val pressFeedback = rememberInputFeedback(input)
     val pressScale by animateFloatAsState(
@@ -688,6 +697,29 @@ private fun TactileSurface(
             },
         contentAlignment = Alignment.Center
     ) {
+        if (metallicRing) {
+            Canvas(Modifier.fillMaxSize()) {
+                val radius = size.minDimension * 0.47f
+                drawCircle(
+                    Brush.sweepGradient(
+                        listOf(Color(0xFF6D829D), accent.copy(alpha = 0.9f), Color(0xFF27374E), accent.copy(alpha = 0.7f), Color(0xFF6D829D))
+                    ),
+                    radius = radius,
+                    style = Stroke(width = 3.dp.toPx())
+                )
+                drawCircle(
+                    Color(0xFFAFC4E0).copy(alpha = if (pressed) 0.44f else 0.2f),
+                    radius = radius * 0.78f,
+                    style = Stroke(width = 1.dp.toPx())
+                )
+            }
+        }
+        if (subLabel != null) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text(label, color = if (pressed) Color.White else accent, fontSize = fontSize, fontWeight = FontWeight.Bold)
+                Text(subLabel, color = LabelWhite.copy(alpha = 0.86f), fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
+            }
+        } else {
         Text(
             text = label,
             color = if (pressed) Color.White else accent,
@@ -695,6 +727,7 @@ private fun TactileSurface(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
+        }
     }
 }
 
@@ -935,8 +968,8 @@ private fun TouchpadControl(modifier: Modifier, input: ControllerInputState) {
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val gap = 16.dp.toPx()
-            for (x in 8..(size.width / gap).toInt()) {
-                for (y in 5..(size.height / gap).toInt()) {
+            for (x in 1..(size.width / gap).toInt()) {
+                for (y in 1..(size.height / gap).toInt()) {
                     drawCircle(
                         Color(0xFF6B83A2).copy(alpha = 0.18f),
                         radius = 1.5.dp.toPx(),
