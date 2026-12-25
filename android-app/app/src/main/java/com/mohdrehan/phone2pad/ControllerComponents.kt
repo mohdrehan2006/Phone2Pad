@@ -316,10 +316,10 @@ fun XboxControllerScreen() {
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
         val faceDiameter = maxOf(52.dp, shortSide * 0.12f)
-        val faceHorizontalGap = faceDiameter * 0.92f
-        val faceVerticalGap = faceDiameter * 0.92f
+        val faceHorizontalGap = maxOf(faceDiameter * 1.1f, controllerWidth * 0.064f)
+        val faceVerticalGap = faceDiameter * 0.96f
         val faceCenterX = controllerWidth * 0.765f
-        val faceCenterY = controllerHeight * 0.38f
+        val faceCenterY = controllerHeight * 0.385f
         val stickDiameter = shortSide * 0.29f
         val dpadDiameter = shortSide * 0.30f
         val guideDiameter = shortSide * 0.145f
@@ -383,7 +383,9 @@ fun XboxControllerScreen() {
             DPadControl(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.37f, controllerHeight * 0.645f, dpadDiameter),
                 input = input,
-                accent = XboxGreen
+                accent = XboxGreen,
+                showArrows = false,
+                segmentFraction = 0.48f
             )
 
             FaceButton(
@@ -737,7 +739,13 @@ private fun TriggerControl(
 }
 
 @Composable
-private fun DPadControl(modifier: Modifier, input: ControllerInputState, accent: Color = NeonBlue) {
+private fun DPadControl(
+    modifier: Modifier,
+    input: ControllerInputState,
+    accent: Color = NeonBlue,
+    showArrows: Boolean = true,
+    segmentFraction: Float = 0.38f
+) {
     val pressFeedback = rememberInputFeedback(input)
     val directionLabels = buildList {
         if (input.pressedButtons[ControllerButton.DPAD_UP] == true) add("Up")
@@ -787,8 +795,8 @@ private fun DPadControl(modifier: Modifier, input: ControllerInputState, accent:
         val down = input.pressedButtons[ControllerButton.DPAD_DOWN] == true
         val left = input.pressedButtons[ControllerButton.DPAD_LEFT] == true
         val right = input.pressedButtons[ControllerButton.DPAD_RIGHT] == true
-        val segmentWidth = maxWidth * 0.38f
-        val segmentHeight = maxHeight * 0.38f
+        val segmentWidth = maxWidth * segmentFraction
+        val segmentHeight = maxHeight * segmentFraction
         Canvas(Modifier.fillMaxSize()) {
             val radius = size.minDimension * 0.48f
             drawCircle(Color(0xFF04070D), radius, center)
@@ -823,10 +831,12 @@ private fun DPadControl(modifier: Modifier, input: ControllerInputState, accent:
             segment(0f, (size.height - segmentHeight.toPx()) / 2f, left)
             segment(size.width - segmentWidth.toPx(), (size.height - segmentHeight.toPx()) / 2f, right)
         }
-        Text("▲", modifier = Modifier.align(Alignment.TopCenter).padding(top = maxHeight * 0.035f), color = if (up) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text("▼", modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = maxHeight * 0.035f), color = if (down) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text("◀", modifier = Modifier.align(Alignment.CenterStart).padding(start = maxWidth * 0.035f), color = if (left) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text("▶", modifier = Modifier.align(Alignment.CenterEnd).padding(end = maxWidth * 0.035f), color = if (right) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        if (showArrows) {
+            Text("▲", modifier = Modifier.align(Alignment.TopCenter).padding(top = maxHeight * 0.035f), color = if (up) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("▼", modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = maxHeight * 0.035f), color = if (down) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("◀", modifier = Modifier.align(Alignment.CenterStart).padding(start = maxWidth * 0.035f), color = if (left) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("▶", modifier = Modifier.align(Alignment.CenterEnd).padding(end = maxWidth * 0.035f), color = if (right) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
