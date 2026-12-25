@@ -281,14 +281,6 @@ fun ControllerCard(
 fun ControllerScreen(controller: ControllerType, onBack: () -> Unit) {
     when (controller) {
         ControllerType.PLAYSTATION -> PlayStationControllerScreen()
-        ControllerType.XBOX -> Column(
-            modifier = Modifier.fillMaxSize().background(AppBackground),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text("XBOX CONTROLLER", color = XboxGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(20.dp))
-            Button(onClick = onBack) { Text("BACK") }
-        }
+        ControllerType.XBOX -> XboxControllerScreen()
     }
 }

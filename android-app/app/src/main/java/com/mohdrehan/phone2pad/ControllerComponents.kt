@@ -68,6 +68,7 @@ private val EdgeBlue = Color(0xFF1C65D8)
 private val NeonBlue = Color(0xFF00A9FF)
 private val LabelWhite = Color(0xFFE6EEFF)
 private val ButtonDark = Color(0xFF101827)
+private val XboxGreen = Color(0xFF38F342)
 
 private fun shoulderShape(mirrored: Boolean) = GenericShape { size, _ ->
     fun point(x: Float, y: Float) = Offset(if (mirrored) size.width * (1f - x) else size.width * x, size.height * y)
@@ -142,8 +143,8 @@ fun PlayStationControllerScreen() {
                 y = 0.095f,
                 width = 0.19f,
                 height = 0.135f,
-                pressed = input.pressedButtons[ControllerButton.L1] == true,
-                onPressed = { input.setButton(ControllerButton.L1, it) }
+                pressed = input.pressedButtons[ControllerButton.LEFT_SHOULDER] == true,
+                onPressed = { input.setButton(ControllerButton.LEFT_SHOULDER, it) }
             )
             ShoulderControl(
                 input = input,
@@ -154,8 +155,8 @@ fun PlayStationControllerScreen() {
                 y = 0.095f,
                 width = 0.19f,
                 height = 0.135f,
-                pressed = input.pressedButtons[ControllerButton.R1] == true,
-                onPressed = { input.setButton(ControllerButton.R1, it) }
+                pressed = input.pressedButtons[ControllerButton.RIGHT_SHOULDER] == true,
+                onPressed = { input.setButton(ControllerButton.RIGHT_SHOULDER, it) }
             )
 
             TriggerControl(
@@ -199,7 +200,7 @@ fun PlayStationControllerScreen() {
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter),
                 label = "△",
                 description = "Triangle",
-                button = ControllerButton.TRIANGLE,
+                button = ControllerButton.FACE_TOP,
                 color = Color(0xFF29D8C8),
                 input = input
             )
@@ -207,7 +208,7 @@ fun PlayStationControllerScreen() {
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter),
                 label = "□",
                 description = "Square",
-                button = ControllerButton.SQUARE,
+                button = ControllerButton.FACE_LEFT,
                 color = Color(0xFFED79D1),
                 input = input
             )
@@ -215,7 +216,7 @@ fun PlayStationControllerScreen() {
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter),
                 label = "○",
                 description = "Circle",
-                button = ControllerButton.CIRCLE,
+                button = ControllerButton.FACE_RIGHT,
                 color = Color(0xFFFF6679),
                 input = input
             )
@@ -223,7 +224,7 @@ fun PlayStationControllerScreen() {
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter),
                 label = "×",
                 description = "Cross",
-                button = ControllerButton.CROSS,
+                button = ControllerButton.FACE_BOTTOM,
                 color = Color(0xFF61A2FF),
                 input = input
             )
@@ -259,7 +260,7 @@ fun PlayStationControllerScreen() {
                 modifier = Modifier.positioned(controllerWidth, controllerHeight, 0.685f, 0.235f, 0.07f, 0.12f),
                 label = "☰",
                 description = "Options",
-                button = ControllerButton.OPTIONS,
+                button = ControllerButton.MENU,
                 shape = RoundedCornerShape(16.dp),
                 input = input
             )
@@ -275,7 +276,7 @@ fun PlayStationControllerScreen() {
                 modifier = Modifier.positioned(controllerWidth, controllerHeight, 0.475f, 0.55f, 0.07f, 0.12f),
                 label = "PS",
                 description = "PlayStation button",
-                button = ControllerButton.PLAYSTATION,
+                button = ControllerButton.GUIDE,
                 shape = CircleShape,
                 input = input
             )
@@ -290,6 +291,261 @@ fun PlayStationControllerScreen() {
                     input = input,
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun XboxControllerScreen() {
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        context.getSharedPreferences("phone2pad_controller", Context.MODE_PRIVATE)
+    }
+    val input = remember(preferences) { ControllerInputState(preferences) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    DisposableEffect(input) {
+        onDispose { input.releaseAll() }
+    }
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().background(Color(0xFF05080B)),
+        contentAlignment = Alignment.Center
+    ) {
+        val controllerWidth = maxWidth
+        val controllerHeight = maxHeight
+        val shortSide = minOf(controllerWidth, controllerHeight)
+        val faceDiameter = maxOf(52.dp, shortSide * 0.12f)
+        val faceHorizontalGap = faceDiameter * 0.92f
+        val faceVerticalGap = faceDiameter * 0.92f
+        val faceCenterX = controllerWidth * 0.765f
+        val faceCenterY = controllerHeight * 0.38f
+        val stickDiameter = shortSide * 0.29f
+        val dpadDiameter = shortSide * 0.30f
+        val guideDiameter = shortSide * 0.145f
+        val smallDiameter = shortSide * 0.09f
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            XboxShell(Modifier.fillMaxSize())
+
+            ShoulderControl(
+                input = input,
+                label = "LB",
+                controllerWidth = controllerWidth,
+                controllerHeight = controllerHeight,
+                x = 0.073f,
+                y = 0.062f,
+                width = 0.17f,
+                height = 0.14f,
+                pressed = input.pressedButtons[ControllerButton.LEFT_SHOULDER] == true,
+                onPressed = { input.setButton(ControllerButton.LEFT_SHOULDER, it) },
+                accent = Color(0xFFB4D1D7)
+            )
+            ShoulderControl(
+                input = input,
+                label = "RB",
+                controllerWidth = controllerWidth,
+                controllerHeight = controllerHeight,
+                x = 0.757f,
+                y = 0.062f,
+                width = 0.17f,
+                height = 0.14f,
+                pressed = input.pressedButtons[ControllerButton.RIGHT_SHOULDER] == true,
+                onPressed = { input.setButton(ControllerButton.RIGHT_SHOULDER, it) },
+                accent = Color(0xFFB4D1D7)
+            )
+
+            TactileSurface(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.12f, guideDiameter),
+                label = "✕",
+                description = "Xbox guide button",
+                pressed = input.pressedButtons[ControllerButton.GUIDE] == true,
+                shape = CircleShape,
+                input = input,
+                accent = XboxGreen,
+                onPressed = { input.setButton(ControllerButton.GUIDE, it) },
+                fontSize = 37.sp,
+                metallicRing = true
+            )
+
+            AnalogStick(
+                input = input,
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.255f, controllerHeight * 0.37f, stickDiameter),
+                label = "L3",
+                value = input.leftStickValue,
+                pressed = input.pressedButtons[ControllerButton.L3] == true,
+                onValue = input::setLeftStick,
+                onClick = { input.setButton(ControllerButton.L3, it) },
+                accent = XboxGreen,
+                showLabel = false
+            )
+
+            DPadControl(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.37f, controllerHeight * 0.645f, dpadDiameter),
+                input = input,
+                accent = XboxGreen
+            )
+
+            FaceButton(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter),
+                label = "Y",
+                description = "Xbox Y button",
+                button = ControllerButton.FACE_TOP,
+                color = Color(0xFFFFD733),
+                input = input
+            )
+            FaceButton(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter),
+                label = "X",
+                description = "Xbox X button",
+                button = ControllerButton.FACE_LEFT,
+                color = Color(0xFF33C9F3),
+                input = input
+            )
+            FaceButton(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter),
+                label = "B",
+                description = "Xbox B button",
+                button = ControllerButton.FACE_RIGHT,
+                color = Color(0xFFFF4654),
+                input = input
+            )
+            FaceButton(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter),
+                label = "A",
+                description = "Xbox A button",
+                button = ControllerButton.FACE_BOTTOM,
+                color = Color(0xFF4FE45A),
+                input = input
+            )
+
+            AnalogStick(
+                input = input,
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.63f, controllerHeight * 0.625f, stickDiameter),
+                label = "R3",
+                value = input.rightStickValue,
+                pressed = input.pressedButtons[ControllerButton.R3] == true,
+                onValue = input::setRightStick,
+                onClick = { input.setButton(ControllerButton.R3, it) },
+                accent = XboxGreen,
+                showLabel = false
+            )
+
+            CenterControl(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.43f, controllerHeight * 0.35f, smallDiameter),
+                label = "▢",
+                description = "View",
+                button = ControllerButton.VIEW,
+                shape = CircleShape,
+                input = input
+            )
+            CenterControl(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.57f, controllerHeight * 0.35f, smallDiameter),
+                label = "☰",
+                description = "Menu",
+                button = ControllerButton.MENU,
+                shape = CircleShape,
+                input = input
+            )
+            CenterControl(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.445f, smallDiameter * 0.9f),
+                label = "⇧",
+                description = "Share",
+                button = ControllerButton.SHARE,
+                shape = RoundedCornerShape(14.dp),
+                input = input
+            )
+
+            TriggerControl(
+                input = input,
+                label = "LT",
+                controllerWidth = controllerWidth,
+                controllerHeight = controllerHeight,
+                x = 0.044f,
+                y = 0.738f,
+                width = 0.19f,
+                height = 0.16f,
+                value = input.leftTriggerValue,
+                onValue = input::setLeftTrigger,
+                accent = Color(0xFFB4D1D7)
+            )
+            TriggerControl(
+                input = input,
+                label = "RT",
+                controllerWidth = controllerWidth,
+                controllerHeight = controllerHeight,
+                x = 0.766f,
+                y = 0.738f,
+                width = 0.19f,
+                height = 0.16f,
+                value = input.rightTriggerValue,
+                onValue = input::setRightTrigger,
+                accent = Color(0xFFB4D1D7)
+            )
+
+            if (showSettings) {
+                ControllerSettingsPanel(
+                    input = input,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun XboxShell(modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val body = Path().apply {
+            moveTo(w * 0.035f, h * 0.66f)
+            cubicTo(w * 0.035f, h * 0.40f, w * 0.055f, h * 0.17f, w * 0.12f, h * 0.10f)
+            cubicTo(w * 0.20f, h * 0.015f, w * 0.25f, h * 0.12f, w * 0.32f, h * 0.15f)
+            lineTo(w * 0.41f, h * 0.15f)
+            cubicTo(w * 0.45f, h * 0.15f, w * 0.45f, h * 0.08f, w * 0.47f, h * 0.055f)
+            cubicTo(w * 0.49f, h * 0.025f, w * 0.51f, h * 0.025f, w * 0.53f, h * 0.055f)
+            cubicTo(w * 0.55f, h * 0.08f, w * 0.55f, h * 0.15f, w * 0.59f, h * 0.15f)
+            lineTo(w * 0.68f, h * 0.15f)
+            cubicTo(w * 0.75f, h * 0.12f, w * 0.80f, h * 0.015f, w * 0.88f, h * 0.10f)
+            cubicTo(w * 0.945f, h * 0.17f, w * 0.965f, h * 0.40f, w * 0.965f, h * 0.66f)
+            cubicTo(w * 0.96f, h * 0.84f, w * 0.92f, h * 0.94f, w * 0.82f, h * 0.95f)
+            cubicTo(w * 0.70f, h * 0.96f, w * 0.67f, h * 0.86f, w * 0.62f, h * 0.83f)
+            cubicTo(w * 0.56f, h * 0.80f, w * 0.44f, h * 0.80f, w * 0.38f, h * 0.83f)
+            cubicTo(w * 0.33f, h * 0.86f, w * 0.30f, h * 0.96f, w * 0.18f, h * 0.95f)
+            cubicTo(w * 0.08f, h * 0.94f, w * 0.04f, h * 0.84f, w * 0.035f, h * 0.66f)
+            close()
+        }
+        drawPath(body, Brush.radialGradient(listOf(Color(0xFF1A252A), Color(0xFF0B1115), Color(0xFF030608)), center = Offset(w * 0.50f, h * 0.49f), radius = w * 0.75f))
+        drawPath(body, Color(0xFF54717C).copy(alpha = 0.60f), style = Stroke(3.dp.toPx()))
+        drawPath(body, XboxGreen.copy(alpha = 0.80f), style = Stroke(1.5.dp.toPx()))
+
+        val inner = Path().apply {
+            moveTo(w * 0.10f, h * 0.23f)
+            cubicTo(w * 0.16f, h * 0.16f, w * 0.25f, h * 0.15f, w * 0.34f, h * 0.16f)
+            lineTo(w * 0.66f, h * 0.16f)
+            cubicTo(w * 0.75f, h * 0.15f, w * 0.84f, h * 0.16f, w * 0.90f, h * 0.23f)
+            cubicTo(w * 0.96f, h * 0.35f, w * 0.95f, h * 0.65f, w * 0.90f, h * 0.79f)
+            cubicTo(w * 0.83f, h * 0.88f, w * 0.73f, h * 0.86f, w * 0.66f, h * 0.83f)
+            cubicTo(w * 0.59f, h * 0.80f, w * 0.41f, h * 0.80f, w * 0.34f, h * 0.83f)
+            cubicTo(w * 0.27f, h * 0.86f, w * 0.17f, h * 0.88f, w * 0.10f, h * 0.79f)
+            cubicTo(w * 0.05f, h * 0.65f, w * 0.04f, h * 0.35f, w * 0.10f, h * 0.23f)
+            close()
+        }
+        drawPath(inner, Color(0xFF8297A1).copy(alpha = 0.25f), style = Stroke(2.5.dp.toPx()))
+        for (column in 0..72) {
+            val x = w * 0.015f + column * w * 0.0135f
+            for (row in 0..8) {
+                val y = h * 0.015f + row * h * 0.022f
+                if (x < w * 0.13f || x > w * 0.87f || row < 2) {
+                    drawCircle(Color(0xFF7A9A9B).copy(alpha = 0.16f), 1.1.dp.toPx(), Offset(x, y))
+                }
+            }
+            for (row in 0..5) {
+                val y = h * 0.80f + row * h * 0.022f
+                if (x < w * 0.13f || x > w * 0.87f) {
+                    drawCircle(Color(0xFF7A9A9B).copy(alpha = 0.14f), 1.1.dp.toPx(), Offset(x, y))
+                }
             }
         }
     }
@@ -388,15 +644,17 @@ private fun ShoulderControl(
     width: Float,
     height: Float,
     pressed: Boolean,
-    onPressed: (Boolean) -> Unit
+    onPressed: (Boolean) -> Unit,
+    accent: Color = NeonBlue
 ) {
     TactileSurface(
         modifier = Modifier.positioned(controllerWidth, controllerHeight, x, y, width, height),
         label = label,
         description = "$label shoulder button",
         pressed = pressed,
-        shape = shoulderShape(mirrored = label == "R1"),
+        shape = shoulderShape(mirrored = label == "R1" || label == "RB"),
         input = input,
+        accent = accent,
         onPressed = onPressed,
         fontSize = 22.sp
     )
@@ -413,7 +671,8 @@ private fun TriggerControl(
     width: Float,
     height: Float,
     value: Float,
-    onValue: (Float) -> Unit
+    onValue: (Float) -> Unit,
+    accent: Color = Color(0xFF8BB8FF)
 ) {
     val clampedValue = value.coerceIn(0f, 1f)
     val triggerScale by animateFloatAsState(
@@ -431,14 +690,14 @@ private fun TriggerControl(
         modifier = Modifier
             .positioned(controllerWidth, controllerHeight, x, y, width, height)
             .graphicsLayer { scaleX = triggerScale; scaleY = triggerScale; translationY = if (clampedValue > 0f) 2.dp.toPx() else 0f }
-            .shadow(if (clampedValue > 0f) 4.dp else 10.dp, triggerShape(mirrored = label == "R2"), clip = false)
-            .clip(triggerShape(mirrored = label == "R2"))
+            .shadow(if (clampedValue > 0f) 4.dp else 10.dp, triggerShape(mirrored = label == "R2" || label == "RT"), clip = false)
+            .clip(triggerShape(mirrored = label == "R2" || label == "RT"))
             .background(
                 Brush.verticalGradient(
                     listOf(Color(0xFF526783), Color(0xFF172235), Color(0xFF080E19))
                 )
             )
-            .border(2.dp, Color(0xFF8BB8FF).copy(alpha = 0.72f), triggerShape(mirrored = label == "R2"))
+            .border(2.dp, accent.copy(alpha = 0.72f), triggerShape(mirrored = label == "R2" || label == "RT"))
             .pointerInput(label) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
@@ -470,7 +729,7 @@ private fun TriggerControl(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxSize(fraction = animatedValue)
-                    .background(Brush.verticalGradient(listOf(Color(0xFF57B6FF).copy(alpha = 0.15f), Color(0xFF168BFF).copy(alpha = 0.5f))))
+                    .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.15f), accent.copy(alpha = 0.5f))))
             )
         }
         Text(label, color = LabelWhite, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -478,7 +737,7 @@ private fun TriggerControl(
 }
 
 @Composable
-private fun DPadControl(modifier: Modifier, input: ControllerInputState) {
+private fun DPadControl(modifier: Modifier, input: ControllerInputState, accent: Color = NeonBlue) {
     val pressFeedback = rememberInputFeedback(input)
     val directionLabels = buildList {
         if (input.pressedButtons[ControllerButton.DPAD_UP] == true) add("Up")
@@ -538,10 +797,10 @@ private fun DPadControl(modifier: Modifier, input: ControllerInputState) {
             fun segment(leftPx: Float, topPx: Float, active: Boolean) {
                 val segmentSize = androidx.compose.ui.geometry.Size(segmentWidth.toPx(), segmentHeight.toPx())
                 val topLeft = Offset(leftPx, topPx)
-                if (active) drawRoundRect(NeonBlue.copy(alpha = 0.18f), topLeft, segmentSize, androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()))
+                if (active) drawRoundRect(accent.copy(alpha = 0.18f), topLeft, segmentSize, androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()))
                 drawRoundRect(
                     Brush.verticalGradient(
-                        if (active) listOf(Color(0xFF4176A4), Color(0xFF163D68), Color(0xFF0A1B2D))
+                        if (active) listOf(accent.copy(alpha = 0.58f), accent.copy(alpha = 0.28f), Color(0xFF0A1018))
                         else listOf(Color(0xFF27374E), Color(0xFF111B2A), Color(0xFF080E18)),
                         startY = topLeft.y,
                         endY = topLeft.y + segmentSize.height
@@ -551,7 +810,7 @@ private fun DPadControl(modifier: Modifier, input: ControllerInputState) {
                     androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())
                 )
                 drawRoundRect(
-                    (if (active) NeonBlue else Color(0xFF7489A6)).copy(alpha = if (active) 0.9f else 0.45f),
+                    (if (active) accent else Color(0xFF7489A6)).copy(alpha = if (active) 0.9f else 0.45f),
                     topLeft,
                     segmentSize,
                     androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()),
@@ -631,7 +890,7 @@ private fun CenterControl(
         onPressed = { input.setButton(button, it) },
         fontSize = if (label == "PS") 19.sp else 20.sp,
         subLabel = when (description) {
-            "Share" -> "SHARE"
+            "Share" -> if (label == "▣") "SHARE" else null
             "Options" -> "OPTIONS"
             else -> null
         }
@@ -823,7 +1082,9 @@ private fun AnalogStick(
     value: Offset,
     pressed: Boolean,
     onValue: (Offset) -> Unit,
-    onClick: (Boolean) -> Unit
+    onClick: (Boolean) -> Unit,
+    accent: Color = NeonBlue,
+    showLabel: Boolean = true
 ) {
     val pressFeedback = rememberInputFeedback(input)
     val animatedX by animateFloatAsState(value.x, spring(dampingRatio = 0.72f, stiffness = 410f), label = "$label stick X return")
@@ -883,18 +1144,18 @@ private fun AnalogStick(
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val radius = size.minDimension * 0.48f
-            drawCircle(Color(0xFF137DFF).copy(alpha = 0.10f), radius = radius * 1.06f, center = center)
-            drawCircle(Color(0xFF167BFF).copy(alpha = if (pressed) 0.22f else 0.12f), radius = radius * 0.98f, center = center, style = Stroke(10.dp.toPx()))
+            drawCircle(accent.copy(alpha = 0.10f), radius = radius * 1.06f, center = center)
+            drawCircle(accent.copy(alpha = if (pressed) 0.22f else 0.12f), radius = radius * 0.98f, center = center, style = Stroke(10.dp.toPx()))
             drawCircle(Color(0xFF04070D), radius = radius, center = center)
             drawCircle(Color(0xFF1A273B), radius = radius * 0.94f, center = center, style = Stroke(8.dp.toPx()))
             drawCircle(Color(0xFF101A2A), radius = radius * 0.81f, center = center, style = Stroke(3.dp.toPx()))
             drawCircle(
-                Brush.sweepGradient(listOf(Color(0xFF5ABEFF), NeonBlue.copy(alpha = 0.78f), Color(0xFF1174FF), Color(0xFF5ABEFF))),
+                Brush.sweepGradient(listOf(Color.White.copy(alpha = 0.58f), accent.copy(alpha = 0.88f), accent.copy(alpha = 0.42f), Color.White.copy(alpha = 0.58f))),
                 radius = radius * 0.88f,
                 center = center,
                 style = Stroke(if (pressed) 3.dp.toPx() else 2.5.dp.toPx())
             )
-            drawCircle(Color(0xFF168BFF).copy(alpha = 0.18f), radius = radius * 0.66f, center = center)
+            drawCircle(accent.copy(alpha = 0.18f), radius = radius * 0.66f, center = center)
             for (row in -5..5) {
                 for (column in -5..5) {
                     if (column * column + row * row <= 24) {
@@ -923,16 +1184,18 @@ private fun AnalogStick(
             }
             drawCircle(Color(0xFF8095B5).copy(alpha = 0.5f), radius = radius * 0.55f, center = knobCenter, style = Stroke(1.5.dp.toPx()))
         }
-        Text(
-            text = label,
-            modifier = Modifier.graphicsLayer {
-                translationX = animatedX * size.width * 0.326f
-                translationY = -animatedY * size.height * 0.326f
-            },
-            color = Color(0xFF9AAECC),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium
-        )
+        if (showLabel) {
+            Text(
+                text = label,
+                modifier = Modifier.graphicsLayer {
+                    translationX = animatedX * size.width * 0.326f
+                    translationY = -animatedY * size.height * 0.326f
+                },
+                color = Color(0xFF9AAECC),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
     }
 }
 
