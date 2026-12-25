@@ -3,7 +3,6 @@ package com.mohdrehan.phone2pad
 import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -45,10 +44,6 @@ class ControllerInputState(private val preferences: SharedPreferences) {
     var leftTriggerValue by mutableFloatStateOf(0f)
         private set
     var rightTriggerValue by mutableFloatStateOf(0f)
-        private set
-    var activeTouchPoints by mutableIntStateOf(0)
-        private set
-    var lastTouchpadGesture by mutableStateOf("Touchpad idle")
         private set
     var hapticsEnabled by mutableStateOf(preferences.getBoolean(PREFERENCE_HAPTICS, true))
         private set
@@ -106,18 +101,12 @@ class ControllerInputState(private val preferences: SharedPreferences) {
         }
     }
 
-    fun setTouchpad(points: Int, gesture: String? = null) {
-        activeTouchPoints = points.coerceAtLeast(0)
-        if (gesture != null) lastTouchpadGesture = gesture
-    }
-
     fun releaseAll() {
         pressedButtons.clear()
         leftStickValue = Offset.Zero
         rightStickValue = Offset.Zero
         leftTriggerValue = 0f
         rightTriggerValue = 0f
-        activeTouchPoints = 0
     }
 }
 

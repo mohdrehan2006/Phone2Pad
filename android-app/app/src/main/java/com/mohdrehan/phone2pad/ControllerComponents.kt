@@ -3,6 +3,7 @@ package com.mohdrehan.phone2pad
 import android.content.Context
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -41,12 +42,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -62,8 +66,8 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
-private val ShellTop = Color(0xFF151E2D)
-private val ShellBottom = Color(0xFF03060C)
+private val ShellTop = Color(0xFF0D1625)
+private val ShellBottom = Color(0xFF02050A)
 private val EdgeBlue = Color(0xFF1C65D8)
 private val NeonBlue = Color(0xFF00A9FF)
 private val LabelWhite = Color(0xFFE6EEFF)
@@ -118,15 +122,17 @@ fun PlayStationControllerScreen() {
         val controllerWidth = maxWidth
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
-        val faceDiameter = maxOf(52.dp, shortSide * 0.12f)
-        val faceHorizontalGap = maxOf(faceDiameter * 1.2f, controllerWidth * 0.06f)
-        val faceVerticalGap = faceDiameter * 0.92f
+        val faceDiameter = maxOf(44.dp, shortSide * 0.13f)
+        val faceHorizontalGap = maxOf(faceDiameter * 1.08f, controllerWidth * 0.06f)
+        val faceVerticalGap = faceDiameter * 1.08f
         val faceCenterX = controllerWidth * 0.86f
         val faceCenterY = controllerHeight * 0.41f
-        val stickDiameter = shortSide * 0.30f
-        val dpadDiameter = shortSide * 0.31f
-        val touchpadWidth = minOf(controllerWidth * 0.35f, controllerHeight * 0.59f)
-        val touchpadHeight = touchpadWidth * 0.56f
+        val stickDiameter = shortSide * 0.33f
+        val dpadDiameter = shortSide * 0.36f
+        val smallControlDiameter = maxOf(38.dp, shortSide * 0.085f)
+        val centerHorizontalWidth = maxOf(35.dp, shortSide * 0.08f)
+        val centerHorizontalHeight = maxOf(24.dp, shortSide * 0.065f)
+        val guideDiameter = maxOf(50.dp, shortSide * 0.14f)
 
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -189,20 +195,14 @@ fun PlayStationControllerScreen() {
                 input = input
             )
 
-            TouchpadControl(
-                modifier = Modifier
-                    .offset(x = (controllerWidth - touchpadWidth) / 2f, y = controllerHeight * 0.18f)
-                    .size(touchpadWidth, touchpadHeight),
-                input = input
-            )
-
             FaceButton(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter),
                 label = "△",
                 description = "Triangle",
                 button = ControllerButton.FACE_TOP,
                 color = Color(0xFF29D8C8),
-                input = input
+                input = input,
+                surfaceAsset = R.drawable.ps_face_triangle
             )
             FaceButton(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter),
@@ -210,7 +210,8 @@ fun PlayStationControllerScreen() {
                 description = "Square",
                 button = ControllerButton.FACE_LEFT,
                 color = Color(0xFFED79D1),
-                input = input
+                input = input,
+                surfaceAsset = R.drawable.ps_face_square
             )
             FaceButton(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter),
@@ -218,7 +219,8 @@ fun PlayStationControllerScreen() {
                 description = "Circle",
                 button = ControllerButton.FACE_RIGHT,
                 color = Color(0xFFFF6679),
-                input = input
+                input = input,
+                surfaceAsset = R.drawable.ps_face_circle
             )
             FaceButton(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter),
@@ -226,7 +228,8 @@ fun PlayStationControllerScreen() {
                 description = "Cross",
                 button = ControllerButton.FACE_BOTTOM,
                 color = Color(0xFF61A2FF),
-                input = input
+                input = input,
+                surfaceAsset = R.drawable.ps_face_cross
             )
 
             AnalogStick(
@@ -249,41 +252,50 @@ fun PlayStationControllerScreen() {
             )
 
             CenterControl(
-                modifier = Modifier.positioned(controllerWidth, controllerHeight, 0.243f, 0.235f, 0.07f, 0.12f),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.375f, controllerHeight * 0.345f, smallControlDiameter),
                 label = "▣",
                 description = "Share",
                 button = ControllerButton.SHARE,
-                shape = RoundedCornerShape(16.dp),
-                input = input
+                shape = RoundedCornerShape(14.dp),
+                input = input,
+                iconAsset = R.drawable.ps_share_icon
             )
             CenterControl(
-                modifier = Modifier.positioned(controllerWidth, controllerHeight, 0.685f, 0.235f, 0.07f, 0.12f),
-                label = "☰",
-                description = "Options",
-                button = ControllerButton.MENU,
-                shape = RoundedCornerShape(16.dp),
-                input = input
-            )
-            CenterControl(
-                modifier = Modifier.positioned(controllerWidth, controllerHeight, 0.379f, 0.55f, 0.07f, 0.12f),
+                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.435f, controllerHeight * 0.342f, centerHorizontalWidth, centerHorizontalHeight),
                 label = "⌨",
                 description = "Keyboard shortcut",
                 button = ControllerButton.KEYBOARD,
-                shape = RoundedCornerShape(16.dp),
-                input = input
+                shape = RoundedCornerShape(8.dp),
+                input = input,
+                iconAsset = R.drawable.ps_keyboard_icon,
+                iconSize = 20.dp
             )
             CenterControl(
-                modifier = Modifier.positioned(controllerWidth, controllerHeight, 0.475f, 0.55f, 0.07f, 0.12f),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.345f, guideDiameter),
                 label = "PS",
                 description = "PlayStation button",
                 button = ControllerButton.GUIDE,
                 shape = CircleShape,
-                input = input
+                input = input,
+                brandMark = "playstation",
+                metallicRing = true,
+                lowerNeonArc = true
             )
             SettingsControl(
-                modifier = Modifier.positioned(controllerWidth, controllerHeight, 0.558f, 0.55f, 0.07f, 0.12f),
+                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.565f, controllerHeight * 0.342f, centerHorizontalWidth, centerHorizontalHeight),
                 input = input,
-                onOpenSettings = { showSettings = !showSettings }
+                iconAsset = R.drawable.ps_settings_icon,
+                onOpenSettings = { showSettings = !showSettings },
+                iconSize = 20.dp
+            )
+            CenterControl(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.625f, controllerHeight * 0.345f, smallControlDiameter),
+                label = "☰",
+                description = "Options",
+                button = ControllerButton.MENU,
+                shape = RoundedCornerShape(14.dp),
+                input = input,
+                iconAsset = R.drawable.ps_options_icon
             )
 
             if (showSettings) {
@@ -316,11 +328,11 @@ fun XboxControllerScreen() {
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
         val faceDiameter = maxOf(52.dp, shortSide * 0.12f)
-        val faceHorizontalGap = maxOf(faceDiameter * 1.1f, controllerWidth * 0.064f)
-        val faceVerticalGap = faceDiameter * 0.96f
+        val faceHorizontalGap = maxOf(faceDiameter * 0.95f, controllerWidth * 0.06f)
+        val faceVerticalGap = faceDiameter
         val faceCenterX = controllerWidth * 0.765f
         val faceCenterY = controllerHeight * 0.385f
-        val stickDiameter = shortSide * 0.29f
+        val stickDiameter = shortSide * 0.30f
         val dpadDiameter = shortSide * 0.30f
         val guideDiameter = shortSide * 0.145f
         val smallDiameter = shortSide * 0.09f
@@ -357,7 +369,7 @@ fun XboxControllerScreen() {
 
             TactileSurface(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.12f, guideDiameter),
-                label = "✕",
+                label = "",
                 description = "Xbox guide button",
                 pressed = input.pressedButtons[ControllerButton.GUIDE] == true,
                 shape = CircleShape,
@@ -365,7 +377,8 @@ fun XboxControllerScreen() {
                 accent = XboxGreen,
                 onPressed = { input.setButton(ControllerButton.GUIDE, it) },
                 fontSize = 37.sp,
-                metallicRing = true
+                metallicRing = true,
+                brandMark = "xbox"
             )
 
             AnalogStick(
@@ -385,7 +398,7 @@ fun XboxControllerScreen() {
                 input = input,
                 accent = XboxGreen,
                 showArrows = false,
-                segmentFraction = 0.48f
+                segmentFraction = 0.56f
             )
 
             FaceButton(
@@ -394,7 +407,8 @@ fun XboxControllerScreen() {
                 description = "Xbox Y button",
                 button = ControllerButton.FACE_TOP,
                 color = Color(0xFFFFD733),
-                input = input
+                input = input,
+                surfaceAsset = R.drawable.xbox_face_y
             )
             FaceButton(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter),
@@ -402,7 +416,8 @@ fun XboxControllerScreen() {
                 description = "Xbox X button",
                 button = ControllerButton.FACE_LEFT,
                 color = Color(0xFF33C9F3),
-                input = input
+                input = input,
+                surfaceAsset = R.drawable.xbox_face_x
             )
             FaceButton(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter),
@@ -410,7 +425,8 @@ fun XboxControllerScreen() {
                 description = "Xbox B button",
                 button = ControllerButton.FACE_RIGHT,
                 color = Color(0xFFFF4654),
-                input = input
+                input = input,
+                surfaceAsset = R.drawable.xbox_face_b
             )
             FaceButton(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter),
@@ -418,7 +434,8 @@ fun XboxControllerScreen() {
                 description = "Xbox A button",
                 button = ControllerButton.FACE_BOTTOM,
                 color = Color(0xFF4FE45A),
-                input = input
+                input = input,
+                surfaceAsset = R.drawable.xbox_face_a
             )
 
             AnalogStick(
@@ -439,7 +456,9 @@ fun XboxControllerScreen() {
                 description = "View",
                 button = ControllerButton.VIEW,
                 shape = CircleShape,
-                input = input
+                input = input,
+                accent = Color(0xFFD0DDE5),
+                iconAsset = R.drawable.xbox_view_icon
             )
             CenterControl(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.57f, controllerHeight * 0.35f, smallDiameter),
@@ -447,7 +466,9 @@ fun XboxControllerScreen() {
                 description = "Menu",
                 button = ControllerButton.MENU,
                 shape = CircleShape,
-                input = input
+                input = input,
+                accent = Color(0xFFD0DDE5),
+                iconAsset = R.drawable.xbox_menu_icon
             )
             CenterControl(
                 modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.445f, smallDiameter * 0.9f),
@@ -455,7 +476,9 @@ fun XboxControllerScreen() {
                 description = "Share",
                 button = ControllerButton.SHARE,
                 shape = RoundedCornerShape(14.dp),
-                input = input
+                input = input,
+                accent = Color(0xFFD0DDE5),
+                iconAsset = R.drawable.xbox_share_icon
             )
 
             TriggerControl(
@@ -572,6 +595,16 @@ private fun Modifier.centeredAt(
 ): Modifier = offset(x = centerX - diameter / 2f, y = centerY - diameter / 2f)
     .size(diameter)
 
+private fun Modifier.centeredRectAt(
+    controllerWidth: Dp,
+    controllerHeight: Dp,
+    centerX: Dp,
+    centerY: Dp,
+    width: Dp,
+    height: Dp
+): Modifier = offset(x = centerX - width / 2f, y = centerY - height / 2f)
+    .size(width = width, height = height)
+
 @Composable
 private fun ControllerShell(modifier: Modifier) {
     Canvas(modifier = modifier) {
@@ -592,27 +625,18 @@ private fun ControllerShell(modifier: Modifier) {
             cubicTo(w * 0.06f, h * 0.82f, w * 0.01f, h * 0.76f, w * 0.01f, h * 0.66f)
             close()
         }
-        drawPath(shell, Brush.verticalGradient(listOf(ShellTop, Color(0xFF09111E), ShellBottom)))
+        drawPath(shell, Brush.verticalGradient(listOf(ShellTop, Color(0xFF070D18), ShellBottom)))
+        drawPath(
+            shell,
+            Brush.radialGradient(
+                listOf(Color(0xFF15305A).copy(alpha = 0.12f), Color.Transparent),
+                center = Offset(w * 0.5f, h * 0.44f),
+                radius = w * 0.62f
+            )
+        )
+        drawPath(shell, EdgeBlue.copy(alpha = 0.05f), style = Stroke(width = 5.dp.toPx()))
         drawPath(shell, Color(0xFF142541), style = Stroke(width = 2.dp.toPx()))
         drawPath(shell, EdgeBlue.copy(alpha = 0.65f), style = Stroke(width = 1.dp.toPx()))
-
-        val panelLeft = w * 0.24f
-        val panelTop = h * 0.16f
-        val panelSize = androidx.compose.ui.geometry.Size(w * 0.52f, h * 0.35f)
-        val panelRadius = androidx.compose.ui.geometry.CornerRadius(44.dp.toPx())
-        drawRoundRect(
-            Color(0xFF111B2B).copy(alpha = 0.18f),
-            topLeft = Offset(panelLeft, panelTop),
-            size = panelSize,
-            cornerRadius = panelRadius
-        )
-        drawRoundRect(
-            Color(0xFF667E9D).copy(alpha = 0.20f),
-            topLeft = Offset(panelLeft, panelTop),
-            size = panelSize,
-            cornerRadius = panelRadius,
-            style = Stroke(width = 2.dp.toPx())
-        )
 
         // Fine perforation along the shoulder and grip edges echoes the reference texture.
         val dotSpacingX = w * 0.013f
@@ -865,7 +889,8 @@ private fun FaceButton(
     description: String,
     button: ControllerButton,
     color: Color,
-    input: ControllerInputState
+    input: ControllerInputState,
+    surfaceAsset: Int
 ) {
     TactileSurface(
         modifier = modifier,
@@ -877,7 +902,7 @@ private fun FaceButton(
         input = input,
         onPressed = { input.setButton(button, it) },
         fontSize = 34.sp,
-        metallicRing = true
+        surfaceAsset = surfaceAsset
     )
 }
 
@@ -888,7 +913,13 @@ private fun CenterControl(
     description: String,
     button: ControllerButton,
     shape: androidx.compose.ui.graphics.Shape,
-    input: ControllerInputState
+    input: ControllerInputState,
+    accent: Color = NeonBlue,
+    brandMark: String? = null,
+    iconAsset: Int? = null,
+    iconSize: Dp = 23.dp,
+    metallicRing: Boolean = false,
+    lowerNeonArc: Boolean = false
 ) {
     TactileSurface(
         modifier = modifier,
@@ -897,8 +928,14 @@ private fun CenterControl(
         pressed = input.pressedButtons[button] == true,
         shape = shape,
         input = input,
+        accent = accent,
         onPressed = { input.setButton(button, it) },
-        fontSize = if (label == "PS") 19.sp else 20.sp,
+        fontSize = if (label == "PS") 18.sp else 16.sp,
+        metallicRing = metallicRing,
+        lowerNeonArc = lowerNeonArc,
+        brandMark = brandMark,
+        iconAsset = iconAsset,
+        iconSize = iconSize,
         subLabel = when (description) {
             "Share" -> if (label == "▣") "SHARE" else null
             "Options" -> "OPTIONS"
@@ -919,7 +956,13 @@ private fun TactileSurface(
     onPressed: (Boolean) -> Unit,
     fontSize: androidx.compose.ui.unit.TextUnit,
     subLabel: String? = null,
-    metallicRing: Boolean = false
+    metallicRing: Boolean = false,
+    lowerNeonArc: Boolean = false,
+    brandMark: String? = null,
+    iconAsset: Int? = null,
+    iconSize: Dp = 23.dp,
+    surfaceAsset: Int? = null,
+    ringAccent: Color = accent
 ) {
     val pressFeedback = rememberInputFeedback(input)
     val pressScale by animateFloatAsState(
@@ -947,7 +990,7 @@ private fun TactileSurface(
             .shadow(shadowDepth, shape, clip = false)
             .clip(shape)
             .background(surfaceBrush)
-            .border(if (pressed) 2.dp else 1.5.dp, accent.copy(alpha = if (pressed) 0.95f else 0.55f), shape)
+            .then(if (surfaceAsset == null) Modifier.border(if (pressed) 2.dp else 1.5.dp, ringAccent.copy(alpha = if (pressed) 0.95f else 0.55f), shape) else Modifier)
             .pointerInput(description, input.hapticsEnabled, input.clickSoundsEnabled) {
                 awaitEachGesture {
                     val activePointers = mutableSetOf<androidx.compose.ui.input.pointer.PointerId>()
@@ -984,36 +1027,103 @@ private fun TactileSurface(
             },
         contentAlignment = Alignment.Center
     ) {
-        if (metallicRing) {
+        if (surfaceAsset != null) {
+            Image(
+                painter = painterResource(surfaceAsset),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
+            )
+            if (pressed) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawCircle(
+                        Brush.radialGradient(
+                            listOf(accent.copy(alpha = 0.20f), accent.copy(alpha = 0.05f), Color.Transparent),
+                            center = center,
+                            radius = size.minDimension * 0.54f
+                        ),
+                        radius = size.minDimension * 0.47f,
+                        center = center
+                    )
+                    drawCircle(Color(0xFF07101B).copy(alpha = 0.14f), radius = size.minDimension * 0.47f, center = center, style = Stroke(width = 2.dp.toPx()))
+                }
+            }
+        } else if (metallicRing || lowerNeonArc) {
             Canvas(Modifier.fillMaxSize()) {
                 val radius = size.minDimension * 0.47f
-                drawCircle(
-                    Brush.sweepGradient(
-                        listOf(Color(0xFF6D829D), accent.copy(alpha = 0.9f), Color(0xFF27374E), accent.copy(alpha = 0.7f), Color(0xFF6D829D))
-                    ),
-                    radius = radius,
-                    style = Stroke(width = 3.dp.toPx())
-                )
-                drawCircle(
-                    Color(0xFFAFC4E0).copy(alpha = if (pressed) 0.44f else 0.2f),
-                    radius = radius * 0.78f,
-                    style = Stroke(width = 1.dp.toPx())
-                )
+                if (lowerNeonArc) {
+                    drawCircle(Color(0xFF7186A3).copy(alpha = 0.5f), radius = radius, style = Stroke(width = 2.dp.toPx()))
+                    drawArc(
+                        ringAccent.copy(alpha = 0.14f),
+                        startAngle = 38f,
+                        sweepAngle = 104f,
+                        useCenter = false,
+                        topLeft = Offset(center.x - radius, center.y - radius),
+                        size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
+                        style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                    drawArc(
+                        ringAccent.copy(alpha = if (pressed) 1f else 0.92f),
+                        startAngle = 38f,
+                        sweepAngle = 104f,
+                        useCenter = false,
+                        topLeft = Offset(center.x - radius, center.y - radius),
+                        size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
+                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                } else {
+                    drawCircle(
+                        Brush.sweepGradient(
+                            listOf(Color(0xFF6D829D), ringAccent.copy(alpha = 0.9f), Color(0xFF27374E), ringAccent.copy(alpha = 0.7f), Color(0xFF6D829D))
+                        ),
+                        radius = radius,
+                        style = Stroke(width = 3.dp.toPx())
+                    )
+                    drawCircle(
+                        Color(0xFFAFC4E0).copy(alpha = if (pressed) 0.44f else 0.2f),
+                        radius = radius * 0.78f,
+                        style = Stroke(width = 1.dp.toPx())
+                    )
+                }
             }
         }
-        if (subLabel != null) {
+        if (surfaceAsset == null && brandMark != null) {
+            Image(
+                painter = painterResource(if (brandMark == "xbox") R.drawable.xbox_mark else R.drawable.playstation_mark),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(10.dp)
+            )
+        } else if (surfaceAsset == null && iconAsset != null && subLabel != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text(label, color = if (pressed) Color.White else accent, fontSize = fontSize, fontWeight = FontWeight.Bold)
-                Text(subLabel, color = LabelWhite.copy(alpha = 0.86f), fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
+                Image(
+                    painter = painterResource(iconAsset),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(22.dp, 18.dp)
+                )
+                Text(subLabel, color = LabelWhite.copy(alpha = 0.86f), fontSize = 7.sp, lineHeight = 8.sp, fontWeight = FontWeight.SemiBold)
             }
-        } else {
-        Text(
-            text = label,
-            color = if (pressed) Color.White else accent,
-            fontSize = fontSize,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
+        } else if (surfaceAsset == null && iconAsset != null) {
+            Image(
+                painter = painterResource(iconAsset),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(iconSize)
+            )
+        } else if (surfaceAsset == null && subLabel != null) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text(label, color = if (pressed) Color.White else accent, fontSize = fontSize, lineHeight = fontSize, fontWeight = FontWeight.Bold)
+                Text(subLabel, color = LabelWhite.copy(alpha = 0.86f), fontSize = 7.sp, lineHeight = 8.sp, fontWeight = FontWeight.SemiBold)
+            }
+        } else if (surfaceAsset == null) {
+            Text(
+                text = label,
+                color = if (pressed) Color.White else accent,
+                fontSize = fontSize,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -1036,20 +1146,24 @@ private fun rememberInputFeedback(input: ControllerInputState): () -> Unit {
 private fun SettingsControl(
     modifier: Modifier,
     input: ControllerInputState,
-    onOpenSettings: () -> Unit
+    iconAsset: Int,
+    onOpenSettings: () -> Unit,
+    iconSize: Dp = 23.dp
 ) {
     TactileSurface(
         modifier = modifier,
-        label = "⚙",
+        label = "",
         description = "Controller settings",
         pressed = input.pressedButtons[ControllerButton.SETTINGS] == true,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(8.dp),
         input = input,
+        iconAsset = iconAsset,
         onPressed = { pressed ->
             input.setButton(ControllerButton.SETTINGS, pressed)
             if (pressed) onOpenSettings()
         },
-        fontSize = 20.sp
+        fontSize = 16.sp,
+        iconSize = iconSize
     )
 }
 
@@ -1155,44 +1269,73 @@ private fun AnalogStick(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val radius = size.minDimension * 0.48f
             drawCircle(accent.copy(alpha = 0.10f), radius = radius * 1.06f, center = center)
-            drawCircle(accent.copy(alpha = if (pressed) 0.22f else 0.12f), radius = radius * 0.98f, center = center, style = Stroke(10.dp.toPx()))
+            drawArc(
+                accent.copy(alpha = if (pressed) 0.34f else 0.20f),
+                startAngle = 24f,
+                sweepAngle = 132f,
+                useCenter = false,
+                topLeft = Offset(center.x - radius * 1.02f, center.y - radius * 1.02f),
+                size = androidx.compose.ui.geometry.Size(radius * 2.04f, radius * 2.04f),
+                style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round)
+            )
+            drawCircle(accent.copy(alpha = if (pressed) 0.18f else 0.10f), radius = radius * 0.98f, center = center, style = Stroke(7.dp.toPx()))
             drawCircle(Color(0xFF04070D), radius = radius, center = center)
             drawCircle(Color(0xFF1A273B), radius = radius * 0.94f, center = center, style = Stroke(8.dp.toPx()))
             drawCircle(Color(0xFF101A2A), radius = radius * 0.81f, center = center, style = Stroke(3.dp.toPx()))
             drawCircle(
-                Brush.sweepGradient(listOf(Color.White.copy(alpha = 0.58f), accent.copy(alpha = 0.88f), accent.copy(alpha = 0.42f), Color.White.copy(alpha = 0.58f))),
+                Brush.sweepGradient(listOf(Color(0xFF91A5C0).copy(alpha = 0.72f), accent.copy(alpha = 0.72f), Color(0xFF27374E), accent.copy(alpha = 0.52f), Color(0xFF91A5C0).copy(alpha = 0.72f))),
                 radius = radius * 0.88f,
                 center = center,
                 style = Stroke(if (pressed) 3.dp.toPx() else 2.5.dp.toPx())
             )
-            drawCircle(accent.copy(alpha = 0.18f), radius = radius * 0.66f, center = center)
-            for (row in -5..5) {
-                for (column in -5..5) {
-                    if (column * column + row * row <= 24) {
-                        val offset = Offset(column * 5.dp.toPx(), row * 5.dp.toPx())
-                        drawCircle(Color(0xFF8092AC).copy(alpha = 0.12f), 1.dp.toPx(), center + offset)
-                    }
-                }
-            }
+            drawArc(
+                accent.copy(alpha = if (pressed) 0.98f else 0.78f),
+                startAngle = 24f,
+                sweepAngle = 132f,
+                useCenter = false,
+                topLeft = Offset(center.x - radius * 0.88f, center.y - radius * 0.88f),
+                size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f),
+                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+            )
             val knobCenter = center + Offset(animatedX, -animatedY) * (radius * 0.68f)
-            drawCircle(Color(0xFF05080E), radius = radius * 0.56f, center = knobCenter + Offset(0f, 3.dp.toPx()))
+            drawCircle(Color(0xFF05080E), radius = radius * 0.78f, center = knobCenter + Offset(0f, 4.dp.toPx()))
             drawCircle(
-                Brush.radialGradient(listOf(Color(0xFF52647D), Color(0xFF182233), Color(0xFF080D16)), center = knobCenter, radius = radius * 0.58f),
-                radius = radius * 0.55f,
+                Brush.radialGradient(listOf(Color(0xFF52647D), Color(0xFF27364B), Color(0xFF0B111C)), center = knobCenter, radius = radius * 0.80f),
+                radius = radius * 0.77f,
                 center = knobCenter
             )
-            for (row in -4..4) {
-                for (column in -4..4) {
-                    if (column * column + row * row <= 13) {
-                        drawCircle(
-                            Color(0xFFB9C9E1).copy(alpha = 0.14f),
-                            radius = 1.dp.toPx(),
-                            center = knobCenter + Offset(column * 7.dp.toPx(), row * 7.dp.toPx())
+            val weavePitch = radius * 0.085f
+            for (ring in 0..3) {
+                val ringRadius = radius * (0.59f + ring * 0.045f)
+                val segments = (2f * PI.toFloat() * ringRadius / weavePitch).roundToInt()
+                for (segment in 0 until segments) {
+                    val angle = 2f * PI.toFloat() * segment / segments + ring * 0.035f
+                    val radial = Offset(kotlin.math.cos(angle), kotlin.math.sin(angle))
+                    val tangent = Offset(-radial.y, radial.x)
+                    val point = knobCenter + radial * ringRadius
+                    val thread = Color(0xFFB9C9E1).copy(alpha = if (ring % 2 == 0) 0.22f else 0.15f)
+                    drawLine(
+                        thread,
+                        point - tangent * (weavePitch * 0.25f) - radial * (weavePitch * 0.12f),
+                        point + tangent * (weavePitch * 0.25f) + radial * (weavePitch * 0.12f),
+                        strokeWidth = 0.8.dp.toPx()
+                    )
+                    if ((segment + ring) % 2 == 0) {
+                        drawLine(
+                            thread.copy(alpha = 0.10f),
+                            point - tangent * (weavePitch * 0.18f) + radial * (weavePitch * 0.16f),
+                            point + tangent * (weavePitch * 0.18f) - radial * (weavePitch * 0.16f),
+                            strokeWidth = 0.7.dp.toPx()
                         )
                     }
                 }
             }
-            drawCircle(Color(0xFF8095B5).copy(alpha = 0.5f), radius = radius * 0.55f, center = knobCenter, style = Stroke(1.5.dp.toPx()))
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF3B4B62), Color(0xFF111A29), Color(0xFF070B12)), center = knobCenter, radius = radius * 0.59f),
+                radius = radius * 0.56f,
+                center = knobCenter
+            )
+            drawCircle(Color(0xFF8095B5).copy(alpha = 0.58f), radius = radius * 0.56f, center = knobCenter, style = Stroke(1.5.dp.toPx()))
         }
         if (showLabel) {
             Text(
@@ -1206,78 +1349,5 @@ private fun AnalogStick(
                 fontWeight = FontWeight.Medium
             )
         }
-    }
-}
-
-@Composable
-private fun TouchpadControl(modifier: Modifier, input: ControllerInputState) {
-    val isTouched = input.activeTouchPoints > 0
-    Box(
-        modifier = modifier
-            .shadow(16.dp, RoundedCornerShape(34.dp), clip = false)
-            .clip(RoundedCornerShape(34.dp))
-            .background(
-                Brush.verticalGradient(
-                    if (isTouched) listOf(Color(0xFF203B5B), Color(0xFF0C1D32), Color(0xFF102139))
-                    else listOf(Color(0xFF162337), Color(0xFF08111F), Color(0xFF0A111C))
-                )
-            )
-            .border(
-                if (isTouched) 3.dp else 2.dp,
-                (if (isTouched) NeonBlue else Color(0xFF607895)).copy(alpha = if (isTouched) 0.95f else 0.72f),
-                RoundedCornerShape(34.dp)
-            )
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    down.consume()
-                    val start = down.position
-                    var end = start
-                    var maxPointers = 1
-                    var gesture = "cancelled"
-                    var completed = false
-                    input.setTouchpad(1)
-                    try {
-                        var anyPressed = true
-                        while (anyPressed) {
-                            val event = awaitPointerEvent()
-                            val active = event.changes.filter { it.pressed }
-                            maxPointers = maxOf(maxPointers, active.size)
-                            input.setTouchpad(active.size)
-                            active.firstOrNull()?.let { end = it.position }
-                            event.changes.forEach { it.consume() }
-                            anyPressed = active.isNotEmpty()
-                        }
-                        val delta = end - start
-                        gesture = when {
-                            maxPointers > 1 -> "${maxPointers}-finger touch"
-                            hypot(delta.x, delta.y) > 22.dp.toPx() -> "swipe"
-                            else -> "tap"
-                        }
-                        completed = true
-                    } finally {
-                        input.setTouchpad(0, if (completed) gesture else "cancelled")
-                    }
-                }
-            }
-            .semantics {
-                contentDescription = "Touchpad, ${input.activeTouchPoints} active touch points; ${input.lastTouchpadGesture}"
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val gap = 16.dp.toPx()
-            for (x in 1..(size.width / gap).toInt()) {
-                for (y in 1..(size.height / gap).toInt()) {
-                    drawCircle(
-                        Color(0xFF6B83A2).copy(alpha = 0.18f),
-                        radius = 1.5.dp.toPx(),
-                        center = Offset(x * gap, y * gap)
-                    )
-                }
-            }
-            drawLine(NeonBlue.copy(alpha = 0.72f), Offset(size.width * 0.34f, 4.dp.toPx()), Offset(size.width * 0.66f, 4.dp.toPx()), 3.dp.toPx())
-        }
-        Text("PS", color = Color(0xFF8599B6).copy(alpha = 0.58f), fontSize = 28.sp, fontWeight = FontWeight.Bold)
     }
 }
