@@ -1268,7 +1268,7 @@ private fun AnalogStick(
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val radius = size.minDimension * 0.48f
-            drawCircle(accent.copy(alpha = 0.10f), radius = radius * 1.06f, center = center)
+            drawCircle(accent.copy(alpha = 0.07f), radius = radius * 1.06f, center = center)
             drawArc(
                 accent.copy(alpha = if (pressed) 0.34f else 0.20f),
                 startAngle = 24f,
@@ -1278,12 +1278,12 @@ private fun AnalogStick(
                 size = androidx.compose.ui.geometry.Size(radius * 2.04f, radius * 2.04f),
                 style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round)
             )
-            drawCircle(accent.copy(alpha = if (pressed) 0.18f else 0.10f), radius = radius * 0.98f, center = center, style = Stroke(7.dp.toPx()))
+            drawCircle(Color(0xFF52657E).copy(alpha = 0.52f), radius = radius * 0.98f, center = center, style = Stroke(7.dp.toPx()))
             drawCircle(Color(0xFF04070D), radius = radius, center = center)
             drawCircle(Color(0xFF1A273B), radius = radius * 0.94f, center = center, style = Stroke(8.dp.toPx()))
             drawCircle(Color(0xFF101A2A), radius = radius * 0.81f, center = center, style = Stroke(3.dp.toPx()))
             drawCircle(
-                Brush.sweepGradient(listOf(Color(0xFF91A5C0).copy(alpha = 0.72f), accent.copy(alpha = 0.72f), Color(0xFF27374E), accent.copy(alpha = 0.52f), Color(0xFF91A5C0).copy(alpha = 0.72f))),
+                Color(0xFF758AA6).copy(alpha = if (pressed) 0.82f else 0.66f),
                 radius = radius * 0.88f,
                 center = center,
                 style = Stroke(if (pressed) 3.dp.toPx() else 2.5.dp.toPx())
