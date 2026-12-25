@@ -6,6 +6,8 @@ The Android PlayStation screen uses independent Jetpack Compose controls. The la
 
 The middle utility row is compact. The D-pad, face-button cluster, and analog sticks keep larger proportions and independent touch boundaries. All positions are calculated from the live landscape bounds.
 
+The analog stick bezel uses a subdued metallic rim and a brighter cyan lower arc to match the reference lighting.
+
 ## Responsive layout
 
 The interface uses normalized positions within the available controller area:

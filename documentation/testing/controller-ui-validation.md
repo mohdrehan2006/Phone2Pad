@@ -4,6 +4,7 @@
 
 - `:app:assembleDebug` — passed.
 - `:app:testDebugUnitTest` — passed.
+- Both commands passed again after the metallic-rim/lower-arc refinement.
 
 ## Pixel 7a visual check
 
@@ -11,8 +12,10 @@
 - Opened the PlayStation controller in landscape and inspected a settled screen capture.
 - Confirmed the controller fills the landscape display and Android system bars are hidden during gameplay.
 - Confirmed the updated D-pad, face-button spacing, stick size, and compact center row are visible without cropping.
+- Confirmed the latest metallic stick rim and cyan lower arc on the unlocked Pixel.
+- Used Android's single-pointer motion injection to check a face-button press, D-pad left press, left-stick movement and spring-back, and L2 press/release rendering.
 
-This check covered rendering only. It does not establish simultaneous multi-touch correctness, trigger pressure accuracy, latency, or Windows gameplay support.
+The trigger check confirms pressed/released appearance only; it does not verify an analog pressure value. Android's `input motionevent` check used one pointer, so simultaneous multi-touch, input-value accuracy, latency, and Windows gameplay support remain unverified.
 
 ## Not tested in this milestone
 

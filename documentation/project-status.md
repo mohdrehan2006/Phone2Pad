@@ -84,6 +84,8 @@ Legend: `[x]` completed, `[~]` partially complete or awaiting validation, `[ ]` 
 - [x] `:app:assembleDebug` passed.
 - [x] `:app:testDebugUnitTest` passed.
 - [x] Debug app installed and visually inspected on Pixel 7a in landscape.
+- [x] Latest stick-ring refinement is built, installed, and visually checked on the Pixel 7a.
+- [~] Single-pointer interaction visuals checked for a face button, D-pad direction, analog movement/spring-back, and L2 press/release.
 - [ ] Multi-touch, Windows connectivity, virtual controller recognition, and actual game input are not verified.
 
 ## Next milestone
