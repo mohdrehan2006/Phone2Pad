@@ -82,6 +82,21 @@ private fun shoulderShape(mirrored: Boolean) = GenericShape { size, _ ->
     close()
 }
 
+private fun triggerShape(mirrored: Boolean) = GenericShape { size, _ ->
+    fun x(value: Float) = if (mirrored) size.width * (1f - value) else size.width * value
+    moveTo(x(0.035f), size.height * 0.72f)
+    quadraticTo(x(0.015f), size.height * 0.61f, x(0.09f), size.height * 0.36f)
+    lineTo(x(0.19f), size.height * 0.12f)
+    quadraticTo(x(0.22f), size.height * 0.035f, x(0.34f), size.height * 0.035f)
+    lineTo(x(0.88f), size.height * 0.10f)
+    quadraticTo(x(0.98f), size.height * 0.11f, x(0.98f), size.height * 0.24f)
+    lineTo(x(0.97f), size.height * 0.78f)
+    quadraticTo(x(0.97f), size.height * 0.94f, x(0.84f), size.height * 0.95f)
+    lineTo(x(0.12f), size.height * 0.93f)
+    quadraticTo(x(0.025f), size.height * 0.92f, x(0.035f), size.height * 0.72f)
+    close()
+}
+
 @Composable
 fun PlayStationControllerScreen() {
     val context = LocalContext.current
@@ -101,14 +116,14 @@ fun PlayStationControllerScreen() {
         val controllerWidth = maxWidth
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
-        val faceDiameter = maxOf(52.dp, shortSide * 0.14f)
-        val faceHorizontalGap = maxOf(faceDiameter * 1.38f, controllerWidth * 0.072f)
-        val faceVerticalGap = faceDiameter * 1.28f
-        val faceCenterX = controllerWidth * 0.84f
-        val faceCenterY = controllerHeight * 0.515f
-        val stickDiameter = shortSide * 0.34f
-        val dpadDiameter = shortSide * 0.34f
-        val touchpadWidth = minOf(controllerWidth * 0.38f, controllerHeight * 0.62f)
+        val faceDiameter = maxOf(52.dp, shortSide * 0.12f)
+        val faceHorizontalGap = maxOf(faceDiameter * 1.2f, controllerWidth * 0.06f)
+        val faceVerticalGap = faceDiameter * 0.92f
+        val faceCenterX = controllerWidth * 0.86f
+        val faceCenterY = controllerHeight * 0.41f
+        val stickDiameter = shortSide * 0.30f
+        val dpadDiameter = shortSide * 0.31f
+        val touchpadWidth = minOf(controllerWidth * 0.35f, controllerHeight * 0.59f)
         val touchpadHeight = touchpadWidth * 0.56f
 
         Box(
@@ -168,13 +183,13 @@ fun PlayStationControllerScreen() {
             )
 
             DPadControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.135f, controllerHeight * 0.435f, dpadDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.135f, controllerHeight * 0.415f, dpadDiameter),
                 input = input
             )
 
             TouchpadControl(
                 modifier = Modifier
-                    .offset(x = (controllerWidth - touchpadWidth) / 2f, y = controllerHeight * 0.16f)
+                    .offset(x = (controllerWidth - touchpadWidth) / 2f, y = controllerHeight * 0.18f)
                     .size(touchpadWidth, touchpadHeight),
                 input = input
             )
@@ -214,7 +229,7 @@ fun PlayStationControllerScreen() {
 
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.30f, controllerHeight * 0.65f, stickDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.27f, controllerHeight * 0.65f, stickDiameter),
                 label = "L3",
                 value = input.leftStickValue,
                 pressed = input.pressedButtons[ControllerButton.L3] == true,
@@ -223,7 +238,7 @@ fun PlayStationControllerScreen() {
             )
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.70f, controllerHeight * 0.65f, stickDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.73f, controllerHeight * 0.65f, stickDiameter),
                 label = "R3",
                 value = input.rightStickValue,
                 pressed = input.pressedButtons[ControllerButton.R3] == true,
@@ -397,14 +412,14 @@ private fun TriggerControl(
         modifier = Modifier
             .positioned(controllerWidth, controllerHeight, x, y, width, height)
             .graphicsLayer { scaleX = triggerScale; scaleY = triggerScale; translationY = if (clampedValue > 0f) 2.dp.toPx() else 0f }
-            .shadow(if (clampedValue > 0f) 4.dp else 10.dp, RoundedCornerShape(24.dp), clip = false)
-            .clip(RoundedCornerShape(24.dp, 10.dp, 18.dp, 12.dp))
+            .shadow(if (clampedValue > 0f) 4.dp else 10.dp, triggerShape(mirrored = label == "R2"), clip = false)
+            .clip(triggerShape(mirrored = label == "R2"))
             .background(
                 Brush.verticalGradient(
                     listOf(Color(0xFF526783), Color(0xFF172235), Color(0xFF080E19))
                 )
             )
-            .border(2.dp, Color(0xFF8BB8FF).copy(alpha = 0.72f), RoundedCornerShape(24.dp, 10.dp, 18.dp, 12.dp))
+            .border(2.dp, Color(0xFF8BB8FF).copy(alpha = 0.72f), triggerShape(mirrored = label == "R2"))
             .pointerInput(label) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
@@ -836,8 +851,29 @@ private fun AnalogStick(
                 radius = radius * 0.55f,
                 center = knobCenter
             )
+            for (row in -4..4) {
+                for (column in -4..4) {
+                    if (column * column + row * row <= 13) {
+                        drawCircle(
+                            Color(0xFFB9C9E1).copy(alpha = 0.14f),
+                            radius = 1.dp.toPx(),
+                            center = knobCenter + Offset(column * 7.dp.toPx(), row * 7.dp.toPx())
+                        )
+                    }
+                }
+            }
             drawCircle(Color(0xFF8095B5).copy(alpha = 0.5f), radius = radius * 0.55f, center = knobCenter, style = Stroke(1.5.dp.toPx()))
         }
+        Text(
+            text = label,
+            modifier = Modifier.graphicsLayer {
+                translationX = animatedX * size.width * 0.326f
+                translationY = -animatedY * size.height * 0.326f
+            },
+            color = Color(0xFF9AAECC),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
 
