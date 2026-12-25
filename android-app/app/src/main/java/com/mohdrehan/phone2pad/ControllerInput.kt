@@ -9,23 +9,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 
-/** Buttons represented by the PlayStation touch surface in the current milestone. */
+/** Console-neutral control positions shared by the PlayStation and Xbox layouts. */
 enum class ControllerButton {
     DPAD_UP,
     DPAD_DOWN,
     DPAD_LEFT,
     DPAD_RIGHT,
-    L1,
-    R1,
+    LEFT_SHOULDER,
+    RIGHT_SHOULDER,
     L3,
     R3,
-    TRIANGLE,
-    CIRCLE,
-    CROSS,
-    SQUARE,
+    FACE_TOP,
+    FACE_RIGHT,
+    FACE_BOTTOM,
+    FACE_LEFT,
+    VIEW,
+    MENU,
+    GUIDE,
     SHARE,
-    OPTIONS,
-    PLAYSTATION,
     KEYBOARD,
     SETTINGS
 }
