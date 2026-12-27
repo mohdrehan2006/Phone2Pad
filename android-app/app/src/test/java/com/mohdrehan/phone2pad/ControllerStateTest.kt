@@ -1,0 +1,126 @@
+package com.mohdrehan.phone2pad
+
+import android.content.SharedPreferences
+import androidx.compose.ui.geometry.Offset
+import org.junit.Assert.*
+import org.junit.Test
+import java.lang.reflect.Proxy
+
+class ControllerStateTest {
+    private fun state(): ControllerInputState {
+        val preferences = Proxy.newProxyInstance(
+            SharedPreferences::class.java.classLoader,
+            arrayOf(SharedPreferences::class.java)
+        ) { _, method, args ->
+            when (method.name) {
+                "getBoolean", "getFloat" -> args?.get(1)
+                else -> error("Unexpected preferences method: ${method.name}")
+            }
+        } as SharedPreferences
+        return ControllerInputState(preferences)
+    }
+
+    @Test fun simultaneousControlsAndRelease() {
+        val input = state()
+        val frames = mutableListOf<InputSnapshot>()
+        input.onSnapshot = { frames.add(it) }
+        input.setButton(ControllerButton.FACE_BOTTOM, true)
+        input.setLeftStick(Offset(.4f,-.5f))
+        input.setRightTrigger(.8f)
+        assertEquals(setOf(ControllerButton.FACE_BOTTOM), frames.last().buttons)
+        assertEquals(.4f, frames.last().lx, .001f)
+        assertEquals(.8f, frames.last().rt, .001f)
+        input.releaseAll()
+        assertEquals(InputSnapshot(), frames.last())
+    }
+
+    @Test fun opposingDPadDirectionsAreNeutral() {
+        val input = state()
+        input.setDirectionalButtons(setOf(ControllerButton.DPAD_UP, ControllerButton.DPAD_LEFT, ControllerButton.DPAD_RIGHT))
+        assertEquals(setOf(ControllerButton.DPAD_UP),input.snapshot().buttons)
+    }
+
+    @Test fun editModeDoesNotEmitGameplayInput() {
+        val input = state()
+        input.setButton(ControllerButton.FACE_TOP,true)
+        input.updateEditing(true)
+        input.setButton(ControllerButton.FACE_BOTTOM,true)
+        input.setLeftStick(Offset(1f,1f))
+        assertEquals(InputSnapshot(),input.snapshot())
+        input.updateEditing(false)
+        input.setButton(ControllerButton.FACE_BOTTOM,true)
+        assertTrue(ControllerButton.FACE_BOTTOM in input.snapshot().buttons)
+    }
+
+    @Test fun triggerRangeAndPairingConfig() {
+        val input = state()
+        input.setLeftTrigger(3f)
+        input.setRightTrigger(-1f)
+        assertEquals(1f,input.snapshot().lt,.001f)
+        assertEquals(0f,input.snapshot().rt,.001f)
+        assertTrue(ConnectionConfig("192.168.1.8",45820,"a".repeat(32)).isValid())
+        assertFalse(ConnectionConfig("192.168.1.8",0,"a".repeat(32)).isValid())
+        assertFalse(ConnectionConfig("192.168.1.8",45820,"123").isValid())
+    }
+
+    @Test fun qrPairingDetails() {
+        val token = "ab".repeat(16)
+        assertEquals(ConnectionConfig("192.168.1.8",45820,token),
+            ConnectionConfig.parsePairingText("P2P1|192.168.1.8|45820|$token"))
+        assertNull(ConnectionConfig.parsePairingText("P2P1|bad|45820|$token"))
+        assertNull(ConnectionConfig.parsePairingText("P2P1|192.168.1.8|45820|bad"))
+        assertNotNull(ConnectionConfig.parsePairingText("P2P1|127.0.0.1|45820|$token"))
+        assertNull(ConnectionConfig.parsePairingText("P2P1|8.8.8.8|45820|$token"))
+        assertNull(ConnectionConfig.parsePairingText("P2P1|+192.168.1.8|45820|$token"))
+        assertNull(ConnectionConfig.parsePairingText("P2P1|192.168.1.8|+45820|$token"))
+        assertNull(ConnectionConfig.parsePairingText("P2P1|192.168.1.8|65536|$token"))
+    }
+
+    @Test fun dpadAllEightDirectionsAndNeutral() {
+        val up = ControllerButton.DPAD_UP
+        val down = ControllerButton.DPAD_DOWN
+        val left = ControllerButton.DPAD_LEFT
+        val right = ControllerButton.DPAD_RIGHT
+        fun at(x: Float, y: Float) = DPadGeometry.directions(x, y, 100f, 100f)
+        assertEquals(setOf(up), at(50f, 18f))
+        assertEquals(setOf(up, right), at(82f, 18f))
+        assertEquals(setOf(right), at(82f, 50f))
+        assertEquals(setOf(right, down), at(82f, 82f))
+        assertEquals(setOf(down), at(50f, 82f))
+        assertEquals(setOf(down, left), at(18f, 82f))
+        assertEquals(setOf(left), at(18f, 50f))
+        assertEquals(setOf(left, up), at(18f, 18f))
+        assertTrue(at(50f, 50f).isEmpty())
+        assertTrue(at(-1f, 50f).isEmpty())
+        assertTrue(at(101f, 50f).isEmpty())
+    }
+
+    @Test fun dpadArrowSegmentsHaveGapAndFit() {
+        val side = DPadGeometry.SEGMENT_FRACTION
+        val distance = DPadGeometry.SEGMENT_DISTANCE
+        assertTrue(distance > side) // neighboring squares never intersect
+        assertTrue(distance + side / 2 < .5f)
+    }
+
+    @Test fun repeatedDirectionsAreNotRepublishedAndReleaseWorks() {
+        val input = state()
+        val frames = mutableListOf<InputSnapshot>()
+        input.onSnapshot = { frames.add(it) }
+        input.setDirectionalButtons(setOf(ControllerButton.DPAD_UP))
+        input.setDirectionalButtons(setOf(ControllerButton.DPAD_UP))
+        input.setButton(ControllerButton.FACE_LEFT, true)
+        input.setButton(ControllerButton.FACE_LEFT, true)
+        input.setDirectionalButtons(setOf(ControllerButton.DPAD_UP, ControllerButton.DPAD_RIGHT))
+        input.setDirectionalButtons(emptySet())
+        input.setButton(ControllerButton.FACE_LEFT, false)
+        assertEquals(5, frames.size)
+        assertEquals(setOf(ControllerButton.DPAD_UP, ControllerButton.DPAD_RIGHT, ControllerButton.FACE_LEFT), frames[2].buttons)
+        assertEquals(setOf(ControllerButton.FACE_LEFT), frames[3].buttons)
+        assertEquals(InputSnapshot(), frames.last())
+    }
+
+    @Test fun hmacKnownVector() {
+        assertEquals("f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8",
+            Wire.sign("The quick brown fox jumps over the lazy dog","key"))
+    }
+}

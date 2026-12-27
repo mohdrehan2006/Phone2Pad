@@ -1,6 +1,6 @@
 # Controller UI validation
 
-## Android build
+## Historical baseline Android build
 
 - `:app:assembleDebug` — passed.
 - `:app:testDebugUnitTest` — passed.
@@ -17,9 +17,13 @@
 
 The trigger check confirms pressed/released appearance only; it does not verify an analog pressure value. Android's `input motionevent` check used one pointer, so simultaneous multi-touch, input-value accuracy, latency, and Windows gameplay support remain unverified.
 
-## Not tested in this milestone
+## Not tested in the baseline milestone
 
 - Multiple fingers operating separate controls simultaneously.
 - Windows pairing, networking, or PC input output.
 - Any Windows game or virtual gamepad backend.
 - Rotation transitions while a control is held.
+
+## Current development revision
+
+Updated debug APK installed on Realme P1. Both layouts have spaced vector arrows and corrected direction sectors; 10 Android JVM tests pass. Physical multi-touch and end-to-end PC behavior remain pending. See [release checklist](release-checklist.md).

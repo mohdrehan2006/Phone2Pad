@@ -1,0 +1,35 @@
+# Windows companion
+
+Run start.bat or python app.py --pair in this directory from a normal Windows desktop session; this starts the receiver and opens the QR. Python 3.10 or newer with Tk is sufficient for connectivity, live diagnostics and native Windows keyboard/mouse output. No administrative rights should be needed. Use a private trusted LAN only.
+
+## Output modes
+
+- **Diagnostics only:** default; no keyboard, mouse or virtual controller output.
+- **Keyboard + mouse:** locally arm a player, then focus a suitable game/application. Windows SendInput maps the left stick to WASD, right stick to relative mouse movement, buttons to keys and triggers to mouse clicks. Windows may reject input to an elevated or protected application. Do not run as administrator merely to bypass restrictions.
+- **Virtual Xbox (optional):** adapter uses the documented vgamepad VX360Gamepad interface, and only when a user intentionally enables this backend. Both phone controller layouts map to Xbox button positions. It requires a compatible preinstalled vgamepad library and driver. This adapter is unverified on a real virtual device.
+
+ViGEmBus was retired and will not receive updates. The upstream vgamepad library's Windows installation can install a driver automatically, so do not run its installer without reviewing the driver, license and approval. See upstream:
+- https://docs.nefarius.at/projects/ViGEm/End-of-Life/
+- https://github.com/yannbouteiller/vgamepad
+
+A maintained, signed and redistributable replacement must be independently evaluated before shipping virtual gamepad support. This project does not bundle a kernel driver or claim that games recognize one.
+
+## Mapping profiles
+
+Edit mapping opens the full JSON profile. For keyboard buttons use strings A-Z, 0-9, UP/DOWN/LEFT/RIGHT, SPACE, ENTER, ESC, TAB, SHIFT, CTRL, LMB/RMB, or null. The buttons and playstation_buttons maps allow layout-specific remaps. virtual_buttons maps console-neutral control names to virtual Xbox positions. trigger_keys is a two-element list. motion_mouse enables optional calibrated tilt mouse movement. mouse_speed and threshold control analog sensitivity. Export saves a reusable file, Import validates and loads it. The active profile is stored locally in active-profile.json (ignored by Git).
+
+## Safety and diagnostics
+
+The receiver generates a new 128-bit secret for each start. No secret is written to diagnostic logs. Select the private LAN interface; The dashboard uses QR-only pairing; UDP discovery is disabled. The launcher starts the receiver and the operator can stop/restart it. Output requires a fresh connected player with centered controls and separate Enable output. F12 stops output; disconnect/timeout, overflow and slot/mode/profile changes disarm it. Output is not automatically rearmed after reconnect.
+
+The diagnostics show current states, sequence gaps, and receiver inter-arrival intervals. These are not network packet-loss or end-to-end latency measurements. The phone reports round-trip acknowledgement time. CSV includes monotonic receiver timestamps, slot, sequence and sampled inter-arrival values. Use the documented test plan for physical verification.
+
+## Tests
+
+Run python -m unittest -v. The suite covers HMAC, validation, replay/session rejection, state mapping, release handling, profile validation, mocked virtual output, authenticated localhost stream and disconnect timeout. It does not invoke real OS input or install any driver.
+
+Use Show pairing QR after starting the receiver. The QR includes the IP, port and strong token; it is the only pairing method exposed to users. The QR is a local secret; don't share it. For a USB debugging relay, use start-usb.bat.
+
+## USB developer testing
+
+Install Android SDK Platform Tools and connect one authorized USB debugging phone. Run start-usb.bat; it binds 127.0.0.1:45820 and uses a temporary ADB reverse mapping. Scan its QR. Close normally to remove the relay. If a previous run left a mapping, inspect adb -d reverse --list and remove only Phone2Pad's own mapping. Physical USB testing is pending. See [release checklist](../documentation/testing/release-checklist.md).

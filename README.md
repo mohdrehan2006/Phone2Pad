@@ -1,85 +1,61 @@
 # Phone2Pad
 
-Phone2Pad is an Android controller interface project for a future phone-to-PC gaming controller. The current milestone builds and validates the on-phone controller experience. Windows connectivity and PC game input have not been implemented.
+Phone2Pad turns an Android phone into a Windows PC controller, with responsive PlayStation-style and Xbox-style layouts, QR-only pairing, authenticated input streaming and a Windows diagnostics and input-mapping companion.
 
-## Current status
+**Development preview:** Android builds and installs on a physical phone. Windows loopback and Android JVM tests pass. Real Wi-Fi/USB pairing reliability, simultaneous physical touch and actual game input are not yet verified.
 
-| Area | Status |
-| --- | --- |
-| Android app | Kotlin and Jetpack Compose app with PlayStation and Xbox controller screens |
-| PlayStation interface | Responsive landscape layout with separate Compose controls, immersive display, and a compact center utility row |
-| Local controls | Buttons, eight-way D-pad, two analog sticks, and L2/R2 trigger state are represented locally in the app |
-| Feedback and settings | Press/release feedback, haptics, click sounds, and stick dead-zone setting |
-| Device validation | Debug build and unit tests passed; selected single-pointer interactions were visually checked on a Pixel 7a |
-| Multi-touch | Separate pointer handling exists; simultaneous multi-finger use still needs hands-on verification |
-| Windows and gameplay | Not started; the app does not send input to a PC |
+## Quick start
 
-The PlayStation panel omits the touchpad following the product owner's updated design direction. The current screen is being refined against the supplied reference and is not claimed to be pixel-identical.
+1. Open `android-app/` in Android Studio and sync Gradle. Use SDK 37 (minSdk 24). Connect an authorized Android phone and Run.
+2. Install Python 3.10+ with Tkinter on Windows. Open `windows-companion/start.bat` from the normal Windows desktop session.
+3. Connect both devices to the same trusted private Wi-Fi. The launcher starts the receiver and displays a QR on TCP port 45820. If necessary, stop the receiver, select the Wi-Fi adapter IPv4 address (see `ipconfig`), restart and click **Show pairing QR**.
+4. In the phone app choose **Pair with PC → Scan QR**, scan the current code, select a controller and Continue. GPS or manual token entry is not required. The Google Play services scanner module may require a one-time download.
+5. Use **Diagnostics only** first. Confirm a connected player, button state, joystick axes, triggers and neutral release.
+6. For keyboard/mouse testing, release controls, select one connected player, choose **Keyboard + mouse** and explicitly Enable output. Focus a harmless test target. F12, disconnect, stale state or Stop output disarms it.
 
-See the full [project checklist](documentation/project-status.md) and [controller validation notes](documentation/testing/controller-ui-validation.md) for detailed progress and known gaps.
+If the phone cannot reach the PC, check the matching Wi-Fi network, correct IPv4 bind address, and trusted private firewall access. Do not disable the firewall or allow public-network exposure. Re-scan after restarting the receiver.
 
-## Run the Android app
+### USB development fallback
 
-Open the `android-app` directory in Android Studio and let Gradle sync. To build from PowerShell:
+Connect one authorized USB-debugging phone with Android SDK Platform Tools installed. Run `windows-companion/start-usb.bat` to establish an ADB reverse relay on TCP 45820 and open a local-only pairing QR. Scan the new QR, keep the cable connected, and close the companion normally to remove the relay. Physical USB end-to-end validation remains pending.
+
+## Features
+
+| Component | Status |
+|---|---|
+| Android controller | Independent spaced D-pad arrows, eight directions, buttons, sticks, analog triggers, haptics and optional tilt |
+| Pairing | QR-only interface, random secret, HMAC challenge-response, acknowledgements, heartbeat and reconnect |
+| Companion | Four diagnostic player slots, live input display, profile editor and CSV diagnostics |
+| Customisation | Layout move/resize/opacity, named profiles, JSON import/export and PC mapping |
+| Output | Keyboard/mouse adapter; optional virtual Xbox adapter, both mock-tested |
+| Safety | Explicit arming, stale/disconnect/overflow failsafe, F12 |
+| Verification | 19 Windows tests and 10 Android JVM tests passed; physical gameplay and connection stability pending |
+
+The PlayStation layout omits the touchpad by the product owner's design request. The editable component design is in [Figma](https://www.figma.com/design/Q3pc2PBCzwlp2KhT8TLEG5/Phone2Pad-Controller-Components?node-id=4-4). The layout is not claimed to be pixel-identical to a reference.
+
+## Build and tests
 
 ```powershell
 cd android-app
 .\gradlew.bat :app:assembleDebug
-```
-
-To run the existing local unit tests:
-
-```powershell
 .\gradlew.bat :app:testDebugUnitTest
+cd ..\windows-companion
+python -m unittest -v
 ```
 
-The debug APK is written to:
+APK path: `android-app/app/build/outputs/apk/debug/app-debug.apk` (relative to repository root). Run `package-debug.ps1` from the repo root after building to create a local debug package.
 
-```text
-android-app/app/build/outputs/apk/debug/app-debug.apk
-```
+## Documentation
 
-To install it on a connected Android device with USB debugging enabled:
+- [Android setup and source map](android-app/README.md)
+- [Windows setup and mapping](windows-companion/README.md)
+- [Project phase status](documentation/project-status.md)
+- [Release and validation checklist](documentation/testing/release-checklist.md)
+- [End-to-end test plan](documentation/testing/end-to-end.md)
+- [Protocol and security](documentation/protocol-v1.md)
 
-```powershell
-adb install -r android-app\app\build\outputs\apk\debug\app-debug.apk
-```
+## Security and release
 
-The controller screens are designed for landscape use. Device interaction, responsive sizing, multi-touch behavior, and haptics should be checked on a physical phone. Passing a build or unit test does not verify PC connectivity or gameplay input.
+The QR contains a 128-bit pairing secret supplied internally; it is not stored on disk or shown in text fields. It expires when the receiver restarts. HMAC authenticates the stream but does not encrypt TCP. Use a trusted private network, never port-forward, and do not share pairing QR screenshots. Windows firewall settings are not automatically changed. The optional virtual gamepad adapter requires an independently approved compatible backend; no driver is bundled or installed automatically.
 
-## Android implementation
-
-- **Language/UI:** Kotlin, Jetpack Compose, Material 3
-- **Android configuration:** `minSdk 24`, `targetSdk 37`, `compileSdk 37`
-- **Controller UI:** independent Compose components; controller artwork is not a single flattened screen image
-- **Input scope:** input state currently remains on the phone
-
-The editable controller component design is available in [Figma](https://www.figma.com/design/Q3pc2PBCzwlp2KhT8TLEG5/Phone2Pad-Controller-Components?node-id=4-4).
-
-## Repository map
-
-```text
-Phone2Pad/
-├── README.md
-├── android-app/                 # Android Studio / Gradle project
-│   └── app/src/main/java/       # Compose screens, controls, and local input state
-├── documentation/
-│   ├── design/                  # Controller layout notes
-│   ├── testing/                 # Build and device validation notes
-│   └── project-status.md        # Phase-by-phase development checklist
-└── windows-companion/           # Planned; Windows application is not implemented
-```
-
-The Android-specific setup and code map are in [`android-app/README.md`](android-app/README.md).
-
-## Development sequence
-
-1. Finish the Android controller UI and verify simultaneous multi-touch on device.
-2. Define the phone-to-PC protocol and implement the Windows companion.
-3. Add Windows input mapping and a virtual gamepad backend.
-4. Validate end-to-end behavior in Windows controller tools and compatible games.
-5. Measure latency, reliability, and battery use before making performance claims.
-
-## License
-
-No project license has been selected yet. Ask the project owner before reusing or redistributing the code.
+No project license has been selected. Ask the project owner before reusing or redistributing the code. This is a debug/development revision, not a production release.
