@@ -1,4 +1,4 @@
-﻿# Android / Gradle
+# Android / Gradle
 .gradle/
 **/build/
 local.properties
@@ -33,3 +33,9 @@ desktop.ini
 .env.*
 !.env.example
 secrets/
+
+# Python companion runtime
+__pycache__/
+*.pyc
+active-profile.json
+release-debug/

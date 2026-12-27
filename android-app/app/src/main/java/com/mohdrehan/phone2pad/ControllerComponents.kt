@@ -5,6 +5,8 @@ import android.view.SoundEffectConstants
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -62,7 +66,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
-import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -104,17 +107,21 @@ private fun triggerShape(mirrored: Boolean) = GenericShape { size, _ ->
 }
 
 @Composable
-fun PlayStationControllerScreen() {
+fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context) {
         context.getSharedPreferences("phone2pad_controller", Context.MODE_PRIVATE)
     }
     val input = remember(preferences) { ControllerInputState(preferences) }
+    val connectionStatus = controllerConnectionStatus(input, ControllerType.PLAYSTATION, connection)
+    val editor = remember(preferences) { LayoutEditor(preferences, ControllerType.PLAYSTATION) }
+    val (motionAvailable, calibrateMotion) = rememberMotionControls(input)
     var showSettings by rememberSaveable { mutableStateOf(false) }
     DisposableEffect(input) {
         onDispose { input.releaseAll() }
     }
 
+    CompositionLocalProvider(LocalLayoutEditor provides editor) {
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize().background(Color(0xFF050811)),
         contentAlignment = Alignment.Center
@@ -122,13 +129,13 @@ fun PlayStationControllerScreen() {
         val controllerWidth = maxWidth
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
-        val faceDiameter = maxOf(44.dp, shortSide * 0.13f)
-        val faceHorizontalGap = maxOf(faceDiameter * 1.08f, controllerWidth * 0.06f)
-        val faceVerticalGap = faceDiameter * 1.08f
+        val faceDiameter = (shortSide * 0.12f).coerceIn(36.dp, 64.dp)
+        val faceHorizontalGap = faceDiameter * 1.12f
+        val faceVerticalGap = faceDiameter * 1.12f
         val faceCenterX = controllerWidth * 0.86f
-        val faceCenterY = controllerHeight * 0.41f
+        val faceCenterY = controllerHeight * 0.44f
         val stickDiameter = shortSide * 0.33f
-        val dpadDiameter = shortSide * 0.36f
+        val dpadDiameter = minOf(shortSide * 0.36f, controllerWidth * 0.19f)
         val smallControlDiameter = maxOf(38.dp, shortSide * 0.085f)
         val centerHorizontalWidth = maxOf(35.dp, shortSide * 0.08f)
         val centerHorizontalHeight = maxOf(24.dp, shortSide * 0.065f)
@@ -191,12 +198,12 @@ fun PlayStationControllerScreen() {
             )
 
             DPadControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.135f, controllerHeight * 0.415f, dpadDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.135f, controllerHeight * 0.415f, dpadDiameter, "DPAD"),
                 input = input
             )
 
             FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter, "FACE_TOP"),
                 label = "△",
                 description = "Triangle",
                 button = ControllerButton.FACE_TOP,
@@ -205,7 +212,7 @@ fun PlayStationControllerScreen() {
                 surfaceAsset = R.drawable.ps_face_triangle
             )
             FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter, "FACE_LEFT"),
                 label = "□",
                 description = "Square",
                 button = ControllerButton.FACE_LEFT,
@@ -214,7 +221,7 @@ fun PlayStationControllerScreen() {
                 surfaceAsset = R.drawable.ps_face_square
             )
             FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter, "FACE_RIGHT"),
                 label = "○",
                 description = "Circle",
                 button = ControllerButton.FACE_RIGHT,
@@ -223,7 +230,7 @@ fun PlayStationControllerScreen() {
                 surfaceAsset = R.drawable.ps_face_circle
             )
             FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter, "FACE_BOTTOM"),
                 label = "×",
                 description = "Cross",
                 button = ControllerButton.FACE_BOTTOM,
@@ -234,7 +241,7 @@ fun PlayStationControllerScreen() {
 
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.27f, controllerHeight * 0.65f, stickDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.315f, controllerHeight * 0.68f, stickDiameter, "L3"),
                 label = "L3",
                 value = input.leftStickValue,
                 pressed = input.pressedButtons[ControllerButton.L3] == true,
@@ -243,7 +250,7 @@ fun PlayStationControllerScreen() {
             )
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.73f, controllerHeight * 0.65f, stickDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.685f, controllerHeight * 0.68f, stickDiameter, "R3"),
                 label = "R3",
                 value = input.rightStickValue,
                 pressed = input.pressedButtons[ControllerButton.R3] == true,
@@ -252,7 +259,7 @@ fun PlayStationControllerScreen() {
             )
 
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.375f, controllerHeight * 0.345f, smallControlDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.375f, controllerHeight * 0.345f, smallControlDiameter, "SHARE"),
                 label = "▣",
                 description = "Share",
                 button = ControllerButton.SHARE,
@@ -261,7 +268,7 @@ fun PlayStationControllerScreen() {
                 iconAsset = R.drawable.ps_share_icon
             )
             CenterControl(
-                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.435f, controllerHeight * 0.342f, centerHorizontalWidth, centerHorizontalHeight),
+                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.435f, controllerHeight * 0.342f, centerHorizontalWidth, centerHorizontalHeight, "KEYBOARD"),
                 label = "⌨",
                 description = "Keyboard shortcut",
                 button = ControllerButton.KEYBOARD,
@@ -271,7 +278,7 @@ fun PlayStationControllerScreen() {
                 iconSize = 20.dp
             )
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.345f, guideDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.345f, guideDiameter, "GUIDE"),
                 label = "PS",
                 description = "PlayStation button",
                 button = ControllerButton.GUIDE,
@@ -282,14 +289,14 @@ fun PlayStationControllerScreen() {
                 lowerNeonArc = true
             )
             SettingsControl(
-                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.565f, controllerHeight * 0.342f, centerHorizontalWidth, centerHorizontalHeight),
+                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.565f, controllerHeight * 0.342f, centerHorizontalWidth, centerHorizontalHeight, "SETTINGS"),
                 input = input,
                 iconAsset = R.drawable.ps_settings_icon,
                 onOpenSettings = { showSettings = !showSettings },
                 iconSize = 20.dp
             )
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.625f, controllerHeight * 0.345f, smallControlDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.625f, controllerHeight * 0.345f, smallControlDiameter, "MENU"),
                 label = "☰",
                 description = "Options",
                 button = ControllerButton.MENU,
@@ -298,28 +305,43 @@ fun PlayStationControllerScreen() {
                 iconAsset = R.drawable.ps_options_icon
             )
 
-            if (showSettings) {
+            if (editor.editing) {
+                LayoutEditorBar(editor, input, Modifier.align(Alignment.TopCenter).background(Color(0xE0101827)))
+            } else Row(modifier = Modifier.align(Alignment.TopCenter), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("BACK", color = LabelWhite, fontSize = 10.sp) }
+                Text(connectionStatus, color = LabelWhite, fontSize = 10.sp)
+                TextButton(onClick = { showSettings = !showSettings }) { Text("SETTINGS", color = LabelWhite, fontSize = 10.sp) }
+                TextButton(onClick = { showSettings = false; editor.toggle(input) }) { Text("EDIT", color = LabelWhite, fontSize = 10.sp) }
+            }
+            if (showSettings && !editor.editing) {
                 ControllerSettingsPanel(
                     input = input,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
+                    motionAvailable = motionAvailable,
+                    calibrateMotion = calibrateMotion,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 44.dp)
                 )
             }
         }
     }
+    }
 }
 
 @Composable
-fun XboxControllerScreen() {
+fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context) {
         context.getSharedPreferences("phone2pad_controller", Context.MODE_PRIVATE)
     }
     val input = remember(preferences) { ControllerInputState(preferences) }
+    val connectionStatus = controllerConnectionStatus(input, ControllerType.XBOX, connection)
+    val editor = remember(preferences) { LayoutEditor(preferences, ControllerType.XBOX) }
+    val (motionAvailable, calibrateMotion) = rememberMotionControls(input)
     var showSettings by rememberSaveable { mutableStateOf(false) }
     DisposableEffect(input) {
         onDispose { input.releaseAll() }
     }
 
+    CompositionLocalProvider(LocalLayoutEditor provides editor) {
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize().background(Color(0xFF05080B)),
         contentAlignment = Alignment.Center
@@ -327,13 +349,13 @@ fun XboxControllerScreen() {
         val controllerWidth = maxWidth
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
-        val faceDiameter = maxOf(52.dp, shortSide * 0.12f)
-        val faceHorizontalGap = maxOf(faceDiameter * 0.95f, controllerWidth * 0.06f)
-        val faceVerticalGap = faceDiameter
+        val faceDiameter = (shortSide * 0.12f).coerceIn(36.dp, 64.dp)
+        val faceHorizontalGap = faceDiameter * 1.12f
+        val faceVerticalGap = faceDiameter * 1.12f
         val faceCenterX = controllerWidth * 0.765f
         val faceCenterY = controllerHeight * 0.385f
         val stickDiameter = shortSide * 0.30f
-        val dpadDiameter = shortSide * 0.30f
+        val dpadDiameter = minOf(shortSide * 0.34f, controllerWidth * 0.18f)
         val guideDiameter = shortSide * 0.145f
         val smallDiameter = shortSide * 0.09f
 
@@ -368,7 +390,7 @@ fun XboxControllerScreen() {
             )
 
             TactileSurface(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.12f, guideDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.12f, guideDiameter, "GUIDE"),
                 label = "",
                 description = "Xbox guide button",
                 pressed = input.pressedButtons[ControllerButton.GUIDE] == true,
@@ -383,7 +405,7 @@ fun XboxControllerScreen() {
 
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.255f, controllerHeight * 0.37f, stickDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.255f, controllerHeight * 0.37f, stickDiameter, "L3"),
                 label = "L3",
                 value = input.leftStickValue,
                 pressed = input.pressedButtons[ControllerButton.L3] == true,
@@ -394,15 +416,13 @@ fun XboxControllerScreen() {
             )
 
             DPadControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.37f, controllerHeight * 0.645f, dpadDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.385f, controllerHeight * 0.67f, dpadDiameter, "DPAD"),
                 input = input,
-                accent = XboxGreen,
-                showArrows = false,
-                segmentFraction = 0.56f
+                accent = XboxGreen
             )
 
             FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter, "FACE_TOP"),
                 label = "Y",
                 description = "Xbox Y button",
                 button = ControllerButton.FACE_TOP,
@@ -411,7 +431,7 @@ fun XboxControllerScreen() {
                 surfaceAsset = R.drawable.xbox_face_y
             )
             FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter, "FACE_LEFT"),
                 label = "X",
                 description = "Xbox X button",
                 button = ControllerButton.FACE_LEFT,
@@ -420,7 +440,7 @@ fun XboxControllerScreen() {
                 surfaceAsset = R.drawable.xbox_face_x
             )
             FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter, "FACE_RIGHT"),
                 label = "B",
                 description = "Xbox B button",
                 button = ControllerButton.FACE_RIGHT,
@@ -429,7 +449,7 @@ fun XboxControllerScreen() {
                 surfaceAsset = R.drawable.xbox_face_b
             )
             FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter, "FACE_BOTTOM"),
                 label = "A",
                 description = "Xbox A button",
                 button = ControllerButton.FACE_BOTTOM,
@@ -440,7 +460,7 @@ fun XboxControllerScreen() {
 
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.63f, controllerHeight * 0.625f, stickDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.63f, controllerHeight * 0.625f, stickDiameter, "R3"),
                 label = "R3",
                 value = input.rightStickValue,
                 pressed = input.pressedButtons[ControllerButton.R3] == true,
@@ -451,7 +471,7 @@ fun XboxControllerScreen() {
             )
 
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.43f, controllerHeight * 0.35f, smallDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.43f, controllerHeight * 0.35f, smallDiameter, "VIEW"),
                 label = "▢",
                 description = "View",
                 button = ControllerButton.VIEW,
@@ -461,7 +481,7 @@ fun XboxControllerScreen() {
                 iconAsset = R.drawable.xbox_view_icon
             )
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.57f, controllerHeight * 0.35f, smallDiameter),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.57f, controllerHeight * 0.35f, smallDiameter, "MENU"),
                 label = "☰",
                 description = "Menu",
                 button = ControllerButton.MENU,
@@ -471,7 +491,7 @@ fun XboxControllerScreen() {
                 iconAsset = R.drawable.xbox_menu_icon
             )
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.445f, smallDiameter * 0.9f),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.445f, smallDiameter * 0.9f, "SHARE"),
                 label = "⇧",
                 description = "Share",
                 button = ControllerButton.SHARE,
@@ -508,13 +528,24 @@ fun XboxControllerScreen() {
                 accent = Color(0xFFB4D1D7)
             )
 
-            if (showSettings) {
+            if (editor.editing) {
+                LayoutEditorBar(editor, input, Modifier.align(Alignment.TopCenter).background(Color(0xE0101827)))
+            } else Row(modifier = Modifier.align(Alignment.TopCenter), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("BACK", color = LabelWhite, fontSize = 10.sp) }
+                Text(connectionStatus, color = LabelWhite, fontSize = 10.sp)
+                TextButton(onClick = { showSettings = !showSettings }) { Text("SETTINGS", color = LabelWhite, fontSize = 10.sp) }
+                TextButton(onClick = { showSettings = false; editor.toggle(input) }) { Text("EDIT", color = LabelWhite, fontSize = 10.sp) }
+            }
+            if (showSettings && !editor.editing) {
                 ControllerSettingsPanel(
                     input = input,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
+                    motionAvailable = motionAvailable,
+                    calibrateMotion = calibrateMotion,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 44.dp)
                 )
             }
         }
+    }
     }
 }
 
@@ -576,34 +607,23 @@ private fun XboxShell(modifier: Modifier) {
     }
 }
 
+@Composable
 private fun Modifier.positioned(
-    controllerWidth: Dp,
-    controllerHeight: Dp,
-    x: Float,
-    y: Float,
-    width: Float,
-    height: Float
-): Modifier = offset(x = controllerWidth * x, y = controllerHeight * y)
-    .size(width = controllerWidth * width, height = controllerHeight * height)
+    controllerWidth: Dp, controllerHeight: Dp, x: Float, y: Float, width: Float, height: Float, id: String
+): Modifier = customControl(id, controllerWidth, controllerHeight,
+    controllerWidth*x, controllerHeight*y, controllerWidth*width, controllerHeight*height)
 
+@Composable
 private fun Modifier.centeredAt(
-    controllerWidth: Dp,
-    controllerHeight: Dp,
-    centerX: Dp,
-    centerY: Dp,
-    diameter: Dp
-): Modifier = offset(x = centerX - diameter / 2f, y = centerY - diameter / 2f)
-    .size(diameter)
+    controllerWidth: Dp, controllerHeight: Dp, centerX: Dp, centerY: Dp, diameter: Dp, id: String
+): Modifier = customControl(id, controllerWidth, controllerHeight,
+    centerX-diameter/2f, centerY-diameter/2f, diameter, diameter)
 
+@Composable
 private fun Modifier.centeredRectAt(
-    controllerWidth: Dp,
-    controllerHeight: Dp,
-    centerX: Dp,
-    centerY: Dp,
-    width: Dp,
-    height: Dp
-): Modifier = offset(x = centerX - width / 2f, y = centerY - height / 2f)
-    .size(width = width, height = height)
+    controllerWidth: Dp, controllerHeight: Dp, centerX: Dp, centerY: Dp, width: Dp, height: Dp, id: String
+): Modifier = customControl(id, controllerWidth, controllerHeight,
+    centerX-width/2f, centerY-height/2f, width, height)
 
 @Composable
 private fun ControllerShell(modifier: Modifier) {
@@ -674,7 +694,7 @@ private fun ShoulderControl(
     accent: Color = NeonBlue
 ) {
     TactileSurface(
-        modifier = Modifier.positioned(controllerWidth, controllerHeight, x, y, width, height),
+        modifier = Modifier.positioned(controllerWidth, controllerHeight, x, y, width, height, label),
         label = label,
         description = "$label shoulder button",
         pressed = pressed,
@@ -714,7 +734,7 @@ private fun TriggerControl(
     val pressFeedback = rememberInputFeedback(input)
     Box(
         modifier = Modifier
-            .positioned(controllerWidth, controllerHeight, x, y, width, height)
+            .positioned(controllerWidth, controllerHeight, x, y, width, height, label)
             .graphicsLayer { scaleX = triggerScale; scaleY = triggerScale; translationY = if (clampedValue > 0f) 2.dp.toPx() else 0f }
             .shadow(if (clampedValue > 0f) 4.dp else 10.dp, triggerShape(mirrored = label == "R2" || label == "RT"), clip = false)
             .clip(triggerShape(mirrored = label == "R2" || label == "RT"))
@@ -724,20 +744,20 @@ private fun TriggerControl(
                 )
             )
             .border(2.dp, accent.copy(alpha = 0.72f), triggerShape(mirrored = label == "R2" || label == "RT"))
-            .pointerInput(label) {
+            .pointerInput(label, input, input.editing) {
+                if (input.editing) return@pointerInput
                 awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val down = awaitFirstDown()
                     down.consume()
                     onValue((1f - down.position.y / size.height).coerceIn(0f, 1f))
                     pressFeedback()
                     try {
-                        var pressed = true
-                        while (pressed) {
+                        while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (change.isConsumed || !change.pressed) break
                             change.consume()
                             onValue((1f - change.position.y / size.height).coerceIn(0f, 1f))
-                            pressed = change.pressed
                         }
                     } finally {
                         onValue(0f)
@@ -766,44 +786,50 @@ private fun TriggerControl(
 private fun DPadControl(
     modifier: Modifier,
     input: ControllerInputState,
-    accent: Color = NeonBlue,
-    showArrows: Boolean = true,
-    segmentFraction: Float = 0.38f
+    accent: Color = NeonBlue
 ) {
-    val pressFeedback = rememberInputFeedback(input)
+    val feedback by rememberUpdatedState(rememberInputFeedback(input))
     val directionLabels = buildList {
         if (input.pressedButtons[ControllerButton.DPAD_UP] == true) add("Up")
         if (input.pressedButtons[ControllerButton.DPAD_DOWN] == true) add("Down")
         if (input.pressedButtons[ControllerButton.DPAD_LEFT] == true) add("Left")
         if (input.pressedButtons[ControllerButton.DPAD_RIGHT] == true) add("Right")
     }
-    BoxWithConstraints(
+    Canvas(
         modifier = modifier
-            .pointerInput(Unit) {
+            .pointerInput(input, input.editing) {
+                if (input.editing) return@pointerInput
                 awaitEachGesture {
                     val activePointers = linkedMapOf<androidx.compose.ui.input.pointer.PointerId, Set<ControllerButton>>()
+                    var lastDirections = emptySet<ControllerButton>()
+                    fun updateDirections() {
+                        val directions = activePointers.values.flatten().toSet()
+                        if (directions != lastDirections) {
+                            input.setDirectionalButtons(directions)
+                            if ((directions - lastDirections).isNotEmpty()) feedback()
+                            lastDirections = directions
+                        }
+                    }
                     try {
-                        val firstDown = awaitFirstDown(requireUnconsumed = false)
+                        val firstDown = awaitFirstDown()
                         firstDown.consume()
-                        pressFeedback()
-                        activePointers[firstDown.id] = dpadDirections(firstDown.position, size.width.toFloat(), size.height.toFloat())
-                        input.setDirectionalButtons(activePointers.values.flatten().toSet())
+                        activePointers[firstDown.id] = DPadGeometry.directions(
+                            firstDown.position.x, firstDown.position.y, size.width.toFloat(), size.height.toFloat()
+                        )
+                        updateDirections()
                         while (activePointers.isNotEmpty()) {
                             val event = awaitPointerEvent()
                             event.changes.forEach { change ->
-                                if (change.pressed) {
-                                    if (change.id !in activePointers) pressFeedback()
-                                    activePointers[change.id] = dpadDirections(
-                                        change.position,
-                                        size.width.toFloat(),
-                                        size.height.toFloat()
+                                if (change.isConsumed || !change.pressed) {
+                                    if (activePointers.remove(change.id) != null && !change.isConsumed) change.consume()
+                                } else if (change.id in activePointers || !change.previousPressed) {
+                                    activePointers[change.id] = DPadGeometry.directions(
+                                        change.position.x, change.position.y, size.width.toFloat(), size.height.toFloat()
                                     )
-                                } else {
-                                    activePointers.remove(change.id)
+                                    change.consume()
                                 }
-                                change.consume()
                             }
-                            input.setDirectionalButtons(activePointers.values.flatten().toSet())
+                            updateDirections()
                         }
                     } finally {
                         input.setDirectionalButtons(emptySet())
@@ -815,70 +841,51 @@ private fun DPadControl(
                 role = Role.Button
             }
     ) {
-        val up = input.pressedButtons[ControllerButton.DPAD_UP] == true
-        val down = input.pressedButtons[ControllerButton.DPAD_DOWN] == true
-        val left = input.pressedButtons[ControllerButton.DPAD_LEFT] == true
-        val right = input.pressedButtons[ControllerButton.DPAD_RIGHT] == true
-        val segmentWidth = maxWidth * segmentFraction
-        val segmentHeight = maxHeight * segmentFraction
-        Canvas(Modifier.fillMaxSize()) {
-            val radius = size.minDimension * 0.48f
-            drawCircle(Color(0xFF04070D), radius, center)
-            drawCircle(Color(0xFF263B55), radius * 0.9f, center, style = Stroke(2.dp.toPx()))
+        val unit = size.minDimension
+        val radius = unit * 0.48f
+        drawCircle(Color(0xFF04070D), radius, center)
+        drawCircle(Color(0xFF263B55), radius * 0.94f, center, style = Stroke(2.dp.toPx()))
 
-            fun segment(leftPx: Float, topPx: Float, active: Boolean) {
-                val segmentSize = androidx.compose.ui.geometry.Size(segmentWidth.toPx(), segmentHeight.toPx())
-                val topLeft = Offset(leftPx, topPx)
-                if (active) drawRoundRect(accent.copy(alpha = 0.18f), topLeft, segmentSize, androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()))
-                drawRoundRect(
-                    Brush.verticalGradient(
-                        if (active) listOf(accent.copy(alpha = 0.58f), accent.copy(alpha = 0.28f), Color(0xFF0A1018))
-                        else listOf(Color(0xFF27374E), Color(0xFF111B2A), Color(0xFF080E18)),
-                        startY = topLeft.y,
-                        endY = topLeft.y + segmentSize.height
-                    ),
-                    topLeft,
-                    segmentSize,
-                    androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())
-                )
-                drawRoundRect(
-                    (if (active) accent else Color(0xFF7489A6)).copy(alpha = if (active) 0.9f else 0.45f),
-                    topLeft,
-                    segmentSize,
-                    androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()),
-                    style = Stroke(if (active) 2.dp.toPx() else 1.dp.toPx())
-                )
+        // One small square per direction, with a visible gap at every corner.
+        // The arrow is vector-drawn in the center of its own segment, independent of fonts.
+        val side = unit * DPadGeometry.SEGMENT_FRACTION
+        val distance = unit * DPadGeometry.SEGMENT_DISTANCE
+        val corner = androidx.compose.ui.geometry.CornerRadius(side * 0.22f)
+        fun segment(button: ControllerButton, axis: Offset) {
+            val active = input.pressedButtons[button] == true
+            val c = center + axis * distance
+            val topLeft = c - Offset(side / 2f, side / 2f)
+            val segmentSize = androidx.compose.ui.geometry.Size(side, side)
+            drawRoundRect(
+                Brush.verticalGradient(
+                    if (active) listOf(accent.copy(alpha = 0.75f), accent.copy(alpha = 0.32f), Color(0xFF0A1018))
+                    else listOf(Color(0xFF27374E), Color(0xFF111B2A), Color(0xFF080E18)),
+                    startY = topLeft.y,
+                    endY = topLeft.y + side
+                ),
+                topLeft, segmentSize, corner
+            )
+            drawRoundRect(
+                if (active) accent else Color(0xFF7489A6).copy(alpha = 0.55f),
+                topLeft, segmentSize, corner,
+                style = Stroke(if (active) 2.dp.toPx() else 1.dp.toPx())
+            )
+            val tangent = Offset(-axis.y, axis.x)
+            val tip = c + axis * (side * 0.14f)
+            val base = c - axis * (side * 0.12f)
+            val arrow = Path().apply {
+                moveTo((base + tangent * (side * 0.18f)).x, (base + tangent * (side * 0.18f)).y)
+                lineTo(tip.x, tip.y)
+                lineTo((base - tangent * (side * 0.18f)).x, (base - tangent * (side * 0.18f)).y)
             }
-
-            segment((size.width - segmentWidth.toPx()) / 2f, 0f, up)
-            segment((size.width - segmentWidth.toPx()) / 2f, size.height - segmentHeight.toPx(), down)
-            segment(0f, (size.height - segmentHeight.toPx()) / 2f, left)
-            segment(size.width - segmentWidth.toPx(), (size.height - segmentHeight.toPx()) / 2f, right)
+            drawPath(arrow, if (active) Color.White else LabelWhite,
+                style = Stroke(width = (side * 0.075f).coerceAtLeast(1f), cap = StrokeCap.Round,
+                    join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
-        if (showArrows) {
-            Text("▲", modifier = Modifier.align(Alignment.TopCenter).padding(top = maxHeight * 0.035f), color = if (up) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("▼", modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = maxHeight * 0.035f), color = if (down) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("◀", modifier = Modifier.align(Alignment.CenterStart).padding(start = maxWidth * 0.035f), color = if (left) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("▶", modifier = Modifier.align(Alignment.CenterEnd).padding(end = maxWidth * 0.035f), color = if (right) Color.White else LabelWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-private fun dpadDirections(position: Offset, width: Float, height: Float): Set<ControllerButton> {
-    val dx = (position.x - width / 2f) / (width / 2f)
-    val dy = (position.y - height / 2f) / (height / 2f)
-    if (hypot(dx, dy) < 0.18f) return emptySet()
-
-    val sector = (((atan2(dy, dx) + PI / 8f) / (PI / 4f)).toInt() + 8) % 8
-    return when (sector) {
-        0 -> setOf(ControllerButton.DPAD_RIGHT)
-        1 -> setOf(ControllerButton.DPAD_RIGHT, ControllerButton.DPAD_DOWN)
-        2 -> setOf(ControllerButton.DPAD_DOWN)
-        3 -> setOf(ControllerButton.DPAD_DOWN, ControllerButton.DPAD_LEFT)
-        4 -> setOf(ControllerButton.DPAD_LEFT)
-        5 -> setOf(ControllerButton.DPAD_LEFT, ControllerButton.DPAD_UP)
-        6 -> setOf(ControllerButton.DPAD_UP)
-        else -> setOf(ControllerButton.DPAD_UP, ControllerButton.DPAD_RIGHT)
+        segment(ControllerButton.DPAD_UP, Offset(0f, -1f))
+        segment(ControllerButton.DPAD_DOWN, Offset(0f, 1f))
+        segment(ControllerButton.DPAD_LEFT, Offset(-1f, 0f))
+        segment(ControllerButton.DPAD_RIGHT, Offset(1f, 0f))
     }
 }
 
@@ -964,7 +971,8 @@ private fun TactileSurface(
     surfaceAsset: Int? = null,
     ringAccent: Color = accent
 ) {
-    val pressFeedback = rememberInputFeedback(input)
+    val pressFeedback by rememberUpdatedState(rememberInputFeedback(input))
+    val pressCallback by rememberUpdatedState(onPressed)
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.93f else 1f,
         animationSpec = spring(dampingRatio = 0.58f, stiffness = 720f),
@@ -982,6 +990,32 @@ private fun TactileSurface(
     }
     Box(
         modifier = modifier
+            .pointerInput(description, input, input.editing) {
+                if (input.editing) return@pointerInput
+                awaitEachGesture {
+                    val activePointers = mutableSetOf<androidx.compose.ui.input.pointer.PointerId>()
+                    try {
+                        val down = awaitFirstDown()
+                        down.consume()
+                        activePointers += down.id
+                        pressCallback(true)
+                        pressFeedback()
+                        while (activePointers.isNotEmpty()) {
+                            val event = awaitPointerEvent()
+                            event.changes.forEach { change ->
+                                if (change.isConsumed || !change.pressed) {
+                                    if (activePointers.remove(change.id) && !change.isConsumed) change.consume()
+                                } else if (change.id in activePointers || !change.previousPressed) {
+                                    activePointers += change.id
+                                    change.consume()
+                                }
+                            }
+                        }
+                    } finally {
+                        pressCallback(false)
+                    }
+                }
+            }
             .graphicsLayer {
                 scaleX = pressScale
                 scaleY = pressScale
@@ -991,30 +1025,6 @@ private fun TactileSurface(
             .clip(shape)
             .background(surfaceBrush)
             .then(if (surfaceAsset == null) Modifier.border(if (pressed) 2.dp else 1.5.dp, ringAccent.copy(alpha = if (pressed) 0.95f else 0.55f), shape) else Modifier)
-            .pointerInput(description, input.hapticsEnabled, input.clickSoundsEnabled) {
-                awaitEachGesture {
-                    val activePointers = mutableSetOf<androidx.compose.ui.input.pointer.PointerId>()
-                    try {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        down.consume()
-                        activePointers += down.id
-                        onPressed(true)
-                        pressFeedback()
-                        while (activePointers.isNotEmpty()) {
-                            val event = awaitPointerEvent()
-                            event.changes.forEach { change ->
-                                val wasPressed = activePointers.isNotEmpty()
-                                if (change.pressed) activePointers += change.id else activePointers -= change.id
-                                change.consume()
-                                val isPressed = activePointers.isNotEmpty()
-                                if (wasPressed != isPressed) onPressed(isPressed)
-                            }
-                        }
-                    } finally {
-                        onPressed(false)
-                    }
-                }
-            }
             .semantics {
                 contentDescription = description
                 role = Role.Button
@@ -1136,8 +1146,8 @@ private fun rememberInputFeedback(input: ControllerInputState): () -> Unit {
     val soundsEnabled = input.clickSoundsEnabled
     return remember(hapticFeedback, view, hapticsEnabled, soundsEnabled) {
         {
-            if (hapticsEnabled) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-            if (soundsEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
+            if (!input.editing && hapticsEnabled) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (!input.editing && soundsEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
         }
     }
 }
@@ -1160,7 +1170,7 @@ private fun SettingsControl(
         iconAsset = iconAsset,
         onPressed = { pressed ->
             input.setButton(ControllerButton.SETTINGS, pressed)
-            if (pressed) onOpenSettings()
+            if (pressed && !input.editing) onOpenSettings()
         },
         fontSize = 16.sp,
         iconSize = iconSize
@@ -1168,7 +1178,7 @@ private fun SettingsControl(
 }
 
 @Composable
-private fun ControllerSettingsPanel(input: ControllerInputState, modifier: Modifier = Modifier) {
+private fun ControllerSettingsPanel(input: ControllerInputState, motionAvailable: Boolean, calibrateMotion: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(18.dp),
@@ -1177,7 +1187,7 @@ private fun ControllerSettingsPanel(input: ControllerInputState, modifier: Modif
         shadowElevation = 16.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -1194,6 +1204,10 @@ private fun ControllerSettingsPanel(input: ControllerInputState, modifier: Modif
             TextButton(onClick = { input.updateStickDeadZone(input.stickDeadZone + 0.01f) }) {
                 Text("DZ+", color = LabelWhite)
             }
+            TextButton(enabled=motionAvailable,onClick={input.updateMotionEnabled(!input.motionEnabled)}) {
+                Text(if (input.motionEnabled) "TILT ON" else "TILT OFF",color=LabelWhite)
+            }
+            TextButton(enabled=motionAvailable && input.motionEnabled,onClick=calibrateMotion) { Text("CALIBRATE",color=LabelWhite) }
         }
     }
 }
@@ -1216,9 +1230,10 @@ private fun AnalogStick(
     Box(
         modifier = modifier
             .shadow(18.dp, CircleShape, clip = false)
-            .pointerInput(label) {
+            .pointerInput(label, input, input.editing) {
+                if (input.editing) return@pointerInput
                 awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val down = awaitFirstDown()
                     down.consume()
                     val center = Offset(size.width / 2f, size.height / 2f)
                     val radius = minOf(size.width, size.height).toFloat() * 0.34f
@@ -1245,14 +1260,13 @@ private fun AnalogStick(
                         }
                     }
                     update(down.position)
-                    var isPressed = true
                     try {
-                        while (isPressed) {
+                        while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (change.isConsumed || !change.pressed) break
                             change.consume()
                             update(change.position)
-                            isPressed = change.pressed
                         }
                     } finally {
                         onValue(Offset.Zero)

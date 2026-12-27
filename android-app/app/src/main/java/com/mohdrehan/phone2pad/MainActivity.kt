@@ -7,6 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -70,6 +73,20 @@ class MainActivity : ComponentActivity() {
 fun Phone2PadApp() {
     var selectedControllerName by rememberSaveable { mutableStateOf<String?>(null) }
     var showControllerScreen by rememberSaveable { mutableStateOf(false) }
+    var pcHost by rememberSaveable { mutableStateOf("") }
+    var pcPort by rememberSaveable { mutableStateOf(PHONE2PAD_PORT) }
+    var pcToken by remember { mutableStateOf("") }
+    var showConnection by remember { mutableStateOf(false) }
+    val connection = ConnectionConfig(pcHost, pcPort, pcToken).takeIf { it.isValid() }
+    // A token is intentionally not stored in preferences or saved instance state.
+    if (showConnection) {
+        PcConnectionDialog(connection, onConnect = {
+            pcHost = it?.host ?: ""
+            pcPort = it?.port ?: PHONE2PAD_PORT
+            pcToken = it?.token ?: ""
+            showConnection = false
+        }, onDismiss = { showConnection = false })
+    }
     val selectedController = selectedControllerName
         ?.let { name -> ControllerType.entries.firstOrNull { it.name == name } }
     val activity = LocalContext.current as? Activity
@@ -118,11 +135,14 @@ fun Phone2PadApp() {
         if (controllerVisible) {
             ControllerScreen(
                 controller = selectedController!!,
+                connection = connection,
                 onBack = { showControllerScreen = false }
             )
         } else {
             ControllerSelectionScreen(
                 selectedController = selectedController,
+                connection = connection,
+                onConnect = { showConnection = true },
                 onControllerSelected = { selectedControllerName = it.name },
                 onContinue = { if (selectedController != null) showControllerScreen = true }
             )
@@ -134,6 +154,8 @@ fun Phone2PadApp() {
 fun ControllerSelectionScreen(
     selectedController: ControllerType?,
     onControllerSelected: (ControllerType) -> Unit,
+    connection: ConnectionConfig?,
+    onConnect: () -> Unit,
     onContinue: () -> Unit
 ) {
     BoxWithConstraints(
@@ -144,7 +166,7 @@ fun ControllerSelectionScreen(
     ) {
         val isLandscape = maxWidth > maxHeight
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -203,7 +225,12 @@ fun ControllerSelectionScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(26.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+            TextButton(onClick = onConnect) {
+                Text(if (connection == null) "PAIR WITH PC" else "PC PAIRED · SCAN NEW QR",
+                    color = PlayStationBlue)
+            }
+            Spacer(modifier = Modifier.height(10.dp))
             Button(
                 onClick = onContinue,
                 enabled = selectedController != null,
@@ -278,9 +305,9 @@ fun ControllerCard(
 }
 
 @Composable
-fun ControllerScreen(controller: ControllerType, onBack: () -> Unit) {
+fun ControllerScreen(controller: ControllerType, connection: ConnectionConfig?, onBack: () -> Unit) {
     when (controller) {
-        ControllerType.PLAYSTATION -> PlayStationControllerScreen()
-        ControllerType.XBOX -> XboxControllerScreen()
+        ControllerType.PLAYSTATION -> PlayStationControllerScreen(connection, onBack)
+        ControllerType.XBOX -> XboxControllerScreen(connection, onBack)
     }
 }

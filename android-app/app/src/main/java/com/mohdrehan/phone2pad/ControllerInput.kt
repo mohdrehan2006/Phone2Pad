@@ -32,10 +32,31 @@ enum class ControllerButton {
 
 /**
  * Local controller state for rendering and touch verification.
- * No events leave the device in this milestone.
+ * A listener receives immutable full states after local input changes.
  */
 class ControllerInputState(private val preferences: SharedPreferences) {
     val pressedButtons = mutableStateMapOf<ControllerButton, Boolean>()
+    var editing by mutableStateOf(false)
+        private set
+    fun updateEditing(enabled: Boolean) {
+        releaseAll()
+        editing = enabled
+    }
+    var onSnapshot: ((InputSnapshot) -> Unit)? = null
+    var tilt = Offset.Zero
+        private set
+
+    fun snapshot() = InputSnapshot(
+        pressedButtons.filterValues { it }.keys.toSet(),
+        leftStickValue.x, leftStickValue.y, rightStickValue.x, rightStickValue.y,
+        leftTriggerValue, rightTriggerValue, tilt.x, tilt.y
+    )
+    private fun publish() = onSnapshot?.invoke(snapshot())
+    fun setTilt(value: Offset) {
+        if (editing) return
+        tilt = Offset(value.x.coerceIn(-1f, 1f), value.y.coerceIn(-1f, 1f))
+        publish()
+    }
 
     var leftStickValue by mutableStateOf(Offset.Zero)
         private set
@@ -49,31 +70,47 @@ class ControllerInputState(private val preferences: SharedPreferences) {
         private set
     var clickSoundsEnabled by mutableStateOf(preferences.getBoolean(PREFERENCE_CLICK_SOUNDS, false))
         private set
+    var motionEnabled by mutableStateOf(false)
+        private set
+    fun updateMotionEnabled(enabled: Boolean) {
+        motionEnabled = enabled
+        if (!enabled) setTilt(Offset.Zero)
+    }
     var stickDeadZone by mutableFloatStateOf(preferences.getFloat(PREFERENCE_STICK_DEAD_ZONE, 0.08f))
         private set
 
     fun setButton(button: ControllerButton, isPressed: Boolean) {
+        if (editing || (pressedButtons[button] == true) == isPressed) return
         if (isPressed) {
             pressedButtons[button] = true
         } else {
             pressedButtons.remove(button)
         }
+        publish()
     }
 
     fun setLeftStick(value: Offset) {
+        if (editing) return
         leftStickValue = value
+        publish()
     }
 
     fun setRightStick(value: Offset) {
+        if (editing) return
         rightStickValue = value
+        publish()
     }
 
     fun setLeftTrigger(value: Float) {
+        if (editing) return
         leftTriggerValue = value.coerceIn(0f, 1f)
+        publish()
     }
 
     fun setRightTrigger(value: Float) {
+        if (editing) return
         rightTriggerValue = value.coerceIn(0f, 1f)
+        publish()
     }
 
     fun updateHapticsEnabled(enabled: Boolean) {
@@ -92,13 +129,23 @@ class ControllerInputState(private val preferences: SharedPreferences) {
     }
 
     fun setDirectionalButtons(buttons: Set<ControllerButton>) {
+        if (editing) return
+        val normalized = buttons.toMutableSet()
+        if (ControllerButton.DPAD_LEFT in normalized && ControllerButton.DPAD_RIGHT in normalized) {
+            normalized.removeAll(setOf(ControllerButton.DPAD_LEFT, ControllerButton.DPAD_RIGHT))
+        }
+        if (ControllerButton.DPAD_UP in normalized && ControllerButton.DPAD_DOWN in normalized) {
+            normalized.removeAll(setOf(ControllerButton.DPAD_UP, ControllerButton.DPAD_DOWN))
+        }
+        if (DIRECTIONAL_BUTTONS.all { (pressedButtons[it] == true) == (it in normalized) }) return
         DIRECTIONAL_BUTTONS.forEach { button ->
-            if (button in buttons) {
+            if (button in normalized) {
                 pressedButtons[button] = true
             } else {
                 pressedButtons.remove(button)
             }
         }
+        publish()
     }
 
     fun releaseAll() {
@@ -107,6 +154,8 @@ class ControllerInputState(private val preferences: SharedPreferences) {
         rightStickValue = Offset.Zero
         leftTriggerValue = 0f
         rightTriggerValue = 0f
+        tilt = Offset.Zero
+        publish()
     }
 }
 
@@ -120,3 +169,4 @@ private val DIRECTIONAL_BUTTONS = setOf(
 private const val PREFERENCE_HAPTICS = "controller_haptics_enabled"
 private const val PREFERENCE_CLICK_SOUNDS = "controller_click_sounds_enabled"
 private const val PREFERENCE_STICK_DEAD_ZONE = "controller_stick_dead_zone"
+
