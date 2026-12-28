@@ -1,11 +1,11 @@
 # Project checklist — development version
 
-Base: main 4d9d510. Development branch prepared for review. Labels: implemented, partial/validation pending, and blocked.
+Base: `main` at `2f90c46` (Phone2Pad: QR-only pairing and Windows companion). Current development branch: `codex/connection-stability`. Labels: implemented, partial/validation pending, and blocked.
 
 | Phase | Development status | Outstanding validation / decision |
 | --- | --- | --- |
-| 0 Repository audit | Audited tracked source and Windows placeholder; development workspace copy created. | Integrate reviewed patch into intended Git branch. |
-| 1 Controller UI | Existing independent Compose PS/Xbox layouts retained; connection and editor controls added. | Updated reference matching and device visual/multi-touch acceptance remain. |
+| 0 Repository audit | Latest `main`, Android app, Python companion, protocol, tests, and release checklist reviewed; work is based on current `main`. | Continue auditing while validating live phone-to-PC behavior. |
+| 1 Controller UI | Independent Compose PS/Xbox layouts retained; connection/editor controls integrated. New product-owner 4K references are stored in `design/references/`. | Match the new references and complete device visual/multi-touch acceptance. |
 | 2 Local controller interaction | Full-state snapshots, input neutralization, tilt/calibration and release integrated. Touchpad remains omitted by product-owner direction. | Hands-on multi-touch, background/rotation, motion sensor accuracy. |
 | 3 Customisation/profiles | Android drag/size/opacity, named layout persistence and JSON import/export; Windows per-layout remapping and profile persistence. | Hands-on edit/import/export validation, advanced remap acceptance. |
 | 4 Windows companion | Tk dashboard, 4 slots, diagnostics, output configuration, profile and CSV export. | Live phone pairing and all UI interactions on target PC. |
@@ -19,6 +19,9 @@ Base: main 4d9d510. Development branch prepared for review. Labels: implemented,
 
 ## Observed validation (this development session)
 
+- Latest GitHub `main` is `2f90c46`; the older `codex/ps-controller-ui` branch does not contain the QR/Windows companion integration.
+- Windows companion suite rerun from the current `main` base: 19/19 tests passed, including authenticated localhost streaming and timeout behavior. Mock output tests do not prove real Windows input or virtual-controller recognition.
+- No Android device was attached to this workstation during this check, so no physical Wi-Fi, USB, or current-device interaction test was possible.
 - Original main debug application installed on Realme RMX3870 before modifications.
 - Updated Android debug build succeeded in Android Studio, then installed on the same Realme; application launched.
 - Windows dashboard visually inspected and receiver listening on the selected private LAN IPv4 address.
@@ -28,4 +31,4 @@ Base: main 4d9d510. Development branch prepared for review. Labels: implemented,
 
 ## Next steps
 
-See the [release and validation checklist](testing/release-checklist.md). The desktop receiver started, but the real phone reported PC unreachable/firewall. That issue is not confirmed resolved; test a normal desktop launch and USB relay before gameplay.
+See the [release and validation checklist](testing/release-checklist.md). First reproduce the reported PC-unreachable failure with the phone and Windows PC on a trusted private network. Record the selected Windows bind IPv4, phone/PC network, listener state, and firewall profile, then distinguish TCP reachability failure from QR/authentication failure. If Wi-Fi remains blocked, test the USB development relay. Do not disable the firewall or expose a public listener.
