@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-The Android PlayStation screen uses independent Jetpack Compose controls. The latest layout follows the updated controller panel reference supplied by the product owner and omits the touchpad by request.
+The Android PlayStation screen uses independent Jetpack Compose controls. The current product-owner reference is the 4K design in [controller references](controller-references.md); it omits the touchpad by request.
 
 The middle utility row is compact. The D-pad, face-button cluster, and analog sticks keep larger proportions and independent touch boundaries. All positions are calculated from the live landscape bounds.
 

@@ -49,6 +49,7 @@ APK path: `android-app/app/build/outputs/apk/debug/app-debug.apk` (relative to r
 
 - [Android setup and source map](android-app/README.md)
 - [Windows setup and mapping](windows-companion/README.md)
+- [Current PlayStation and Xbox visual references](documentation/design/controller-references.md)
 - [Project phase status](documentation/project-status.md)
 - [Release and validation checklist](documentation/testing/release-checklist.md)
 - [End-to-end test plan](documentation/testing/end-to-end.md)
