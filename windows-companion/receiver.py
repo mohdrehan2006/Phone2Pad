@@ -1,5 +1,6 @@
 """Authenticated LAN receiver; diagnostics only until a local operator arms output."""
 import json
+import logging
 import queue
 import secrets
 import socket
@@ -15,6 +16,9 @@ class Event:
     slot: int
     kind: str
     value: object = None
+
+
+LOG = logging.getLogger("phone2pad")
 
 
 STREAM_TIMEOUT = 2.5  # transport retry threshold; output still disarms at 750 ms
@@ -62,6 +66,7 @@ class Receiver:
             raise
         self.listener = listener
         self.port = listener.getsockname()[1]
+        LOG.info("Receiver listening on local port %s", self.port)
         thread = threading.Thread(target=self.accept_loop, daemon=True)
         self.threads.append(thread)
         thread.start()
@@ -158,6 +163,7 @@ class Receiver:
                                         "clientNonce": client_nonce, "slot": slot}, self.token))
                     with self.lock:
                         self.stats["paired"] += 1
+                    LOG.info("Player %s authenticated", slot)
                     self.emit(Event(slot, "connected", address[0]))
                     stage = "stream"
                     conn.settimeout(STREAM_TIMEOUT)
@@ -186,17 +192,20 @@ class Receiver:
                 else:
                     reason = "Socket ended (" + type(exc).__name__ + ")"
                 msg = f"{stage.title()}: {reason}"
+                LOG.info("%s", msg)
                 print(msg, flush=True)
                 self.emit(Event(slot or 0, "notice", msg))
         finally:
             with self.lock:
                 self.pending.discard(conn)
                 if slot is not None:
+                    LOG.info("Player %s disconnected", slot)
                     self.emit(Event(slot, "disconnected"))
                     self.clients.pop(slot, None)
 
     def stop(self):
         self.stop_event.set()
+        LOG.info("Receiver stopped")
         for listener in (self.listener, self.discovery_socket):
             if listener:
                 listener.close()
