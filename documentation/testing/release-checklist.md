@@ -16,14 +16,26 @@
 - [x] Surface endpoint, cumulative TCP/authentication/error/capacity counts and signed capacity rejection.
 - [x] Check the output watchdog before consuming queued input; test reconnect with a fresh session.
 - [ ] Verify Windows adapter enumeration and dashboard layout on real Windows; test Wi-Fi selection across Ethernet, Wi-Fi, VPN, and hotspot.
-- [ ] Build updated Android APK; verify refusal, timeout, stale QR and full-slot messages on real devices.
-- [ ] Verify packaged companion includes the network adapter module.
+- [x] Updated Android debug APK built, Gradle unit-test task passed, and installed/launched on the Realme P1.
+- [ ] Verify refusal, timeout, stale QR and full-slot messages on real devices.
+- [x] Debug package includes the network adapter module.
+
+## Desktop redesign and USB recovery follow-up (2026-12-31)
+
+- [x] Windows layout smoke check at 1180x810 and 1020x745 (no clipped controls); actual updated Realme app authenticated as Player 1 after inline QR scan and displayed RTT 4 ms (one acknowledgement sample).
+- [ ] Confirm every live control and physical multi-touch in the new dashboard.
+- [x] 30 companion tests pass on Windows, including mocked relay recovery and conflict handling.
+- [x] Physical Realme USB transport: signed hello, welcome and controller state/ACK through ADB reverse using a test client (not the Android UI).
+- [ ] Verify automatic ADB relay recovery after disconnect/reconnect with the same phone; confirm no rearm.
+- [ ] Verify conflict handling, normal close cleanup and fresh-QR requirement after restart.
+- [x] New debug ZIP contains the USB relay module, companion launcher, network module, and current APK; ZIP integrity verified.
 
 ## Priority 1 — physical connection and controls
 
 - [ ] Launch companion from a normal Windows desktop session; scan Wi-Fi QR on same trusted Wi-Fi. Verify authenticated player slot and live packets. **Known blocker:** receiver listened locally but the phone reported PC unreachable/firewall; exact cause not established.
 - [ ] If blocked, check correct Wi-Fi IPv4, guest-network isolation and trusted private firewall permission. Never disable firewall or expose public networks. Try USB development relay using `start-usb.bat`.
-- [ ] Test USB pairing and normal close/relay cleanup on one authorized physical phone.
+- [x] Actual updated Android app USB QR pairing and heartbeat verified on Realme P1; test client cleanup verified.
+- [ ] Confirm normal GUI close/relay cleanup and physical cable reconnect.
 - [ ] Test QR cancellation, unrelated QR, expired QR after receiver restart and re-pair; verify no manual token entry and no credential persistence.
 - [ ] Verify PS/Xbox arrows and default spacing at target resolutions; Edit → Reset if an old saved custom layout overlaps.
 - [ ] Confirm each button, hold/release, all eight D-pad directions, both sticks, triggers and simultaneous multi-touch; no stuck state after finger lift, background, lock or rotation.
