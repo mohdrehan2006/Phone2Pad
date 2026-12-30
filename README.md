@@ -29,7 +29,7 @@ Connect one authorized USB-debugging phone with Android SDK Platform Tools insta
 | Customisation | Layout move/resize/opacity, named profiles, JSON import/export and PC mapping |
 | Output | Keyboard/mouse adapter; optional virtual Xbox adapter, both mock-tested |
 | Safety | Explicit arming, stale/disconnect/overflow failsafe, F12 |
-| Verification | 32 Windows tests passed; updated Android debug build and Gradle unit-test task passed; real USB transport and Android QR pairing/heartbeat verified; manual controls and gameplay pending |
+| Verification | 32 Windows tests passed; updated Android debug build and Gradle unit-test task passed; real USB and Wi-Fi Android QR pairing verified; manual controls, sustained stability and gameplay pending |
 
 The PlayStation layout omits the touchpad by the product owner's design request. The editable component design is in [Figma](https://www.figma.com/design/Q3pc2PBCzwlp2KhT8TLEG5/Phone2Pad-Controller-Components?node-id=4-4). The layout is not claimed to be pixel-identical to a reference.
 
