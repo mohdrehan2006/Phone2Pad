@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from app import Dashboard, allowed_host
 from network import parse_adapters, local_adapters
+from usb_relay import UsbRelay, relay_mapping
 from protocol import State, ProtocolError, encode, decode, parse_state
 from receiver import Event, Receiver
 from pairing_qr import pairing_matrix,encode_data,gf_mul
@@ -122,6 +123,58 @@ class AdapterTests(unittest.TestCase):
     def test_empty_windows_inventory_is_authoritative(self, fallback, _):
         self.assertEqual(local_adapters(), [])
         fallback.assert_not_called()
+
+
+class UsbRelayTests(unittest.TestCase):
+    @staticmethod
+    def result(stdout="", returncode=0):
+        return SimpleNamespace(stdout=stdout, returncode=returncode)
+
+    def test_exact_mapping_parser(self):
+        self.assertEqual(relay_mapping("UsbFfs tcp:45820 tcp:45820\n"), "tcp:45820")
+        self.assertEqual(relay_mapping("UsbFfs tcp:45820 tcp:1234"), "tcp:1234")
+        self.assertIsNone(relay_mapping("UsbFfs tcp:45821 tcp:45820"))
+
+    def test_adopts_existing_exact_relay_and_removes_only_that_mapping(self):
+        runner=Mock(side_effect=[self.result("mock-phone"), self.result("UsbFfs tcp:45820 tcp:45820"),
+                                 self.result("UsbFfs tcp:45820 tcp:45820"), self.result()])
+        relay=UsbRelay(runner=runner)
+        relay.check_once()
+        self.assertTrue(relay.ready)
+        self.assertEqual(runner.call_count,2)
+        relay.cleanup()
+        self.assertEqual(runner.call_args.args[0][-3:], ["reverse","--remove","tcp:45820"])
+
+    def test_recreates_mapping_after_disconnect_same_phone(self):
+        runner=Mock(side_effect=[self.result("mock-phone"), self.result(""), self.result(),
+                                 self.result("",1),
+                                 self.result("mock-phone"), self.result(""), self.result()])
+        relay=UsbRelay(runner=runner)
+        relay.check_once()
+        self.assertTrue(relay.ready)
+        relay.check_once()
+        self.assertFalse(relay.ready)
+        relay.check_once()
+        self.assertTrue(relay.ready)
+        self.assertEqual(runner.call_args.args[0][-4:], ["reverse","--no-rebind","tcp:45820","tcp:45820"])
+
+    def test_never_overwrites_conflicting_mapping(self):
+        runner=Mock(side_effect=[self.result("mock-phone"), self.result("UsbFfs tcp:45820 tcp:9999")])
+        relay=UsbRelay(runner=runner)
+        relay.check_once()
+        self.assertFalse(relay.ready)
+        relay.cleanup()
+        self.assertEqual(runner.call_count,2)
+
+    def test_different_phone_requires_restart(self):
+        runner=Mock(side_effect=[self.result("mock-phone"), self.result("UsbFfs tcp:45820 tcp:45820"),
+                                 self.result("other-phone")])
+        relay=UsbRelay(runner=runner)
+        relay.check_once()
+        relay.check_once()
+        self.assertFalse(relay.ready)
+        self.assertIn("Different phone",relay.message)
+        self.assertEqual(runner.call_count,3)
 
 
 class DashboardTests(unittest.TestCase):
