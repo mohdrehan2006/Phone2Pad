@@ -30,18 +30,19 @@
 - [ ] Verify conflict handling, normal close cleanup and fresh-QR requirement after restart.
 - [x] New debug ZIP contains the USB relay module, companion launcher, network module, and current APK; ZIP integrity verified.
 
-## Priority 1 — physical connection and controls
+## Priority 1 â€” physical connection and controls
 
 - [ ] Launch companion from a normal Windows desktop session; scan Wi-Fi QR on same trusted Wi-Fi. Verify authenticated player slot and live packets. **Known blocker:** receiver listened locally but the phone reported PC unreachable/firewall; exact cause not established.
 - [ ] If blocked, check correct Wi-Fi IPv4, guest-network isolation and trusted private firewall permission. Never disable firewall or expose public networks. Try USB development relay using `start-usb.bat`.
 - [x] Actual updated Android app USB QR pairing and heartbeat verified on Realme P1; test client cleanup verified.
-- [ ] Confirm normal GUI close/relay cleanup and physical cable reconnect.
+- [x] Receiver stop observed in local log; Phone2Pad ADB reverse mapping removed.
+- [ ] Confirm physical cable disconnect/reconnect while the companion remains open.
 - [ ] Test QR cancellation, unrelated QR, expired QR after receiver restart and re-pair; verify no manual token entry and no credential persistence.
-- [ ] Verify PS/Xbox arrows and default spacing at target resolutions; Edit → Reset if an old saved custom layout overlaps.
+- [ ] Verify PS/Xbox arrows and default spacing at target resolutions; Edit â†’ Reset if an old saved custom layout overlaps.
 - [ ] Confirm each button, hold/release, all eight D-pad directions, both sticks, triggers and simultaneous multi-touch; no stuck state after finger lift, background, lock or rotation.
 - [ ] Verify named layout profiles, import/export, motion calibration and PC mapping profiles on real devices.
 
-## Priority 2 — output and reliability
+## Priority 2 â€” output and reliability
 
 - [ ] In Diagnostics only mode, verify all live inputs and zero/neutral release.
 - [ ] Test real keyboard/mouse mapping in a harmless target and confirm F12, disconnect and stale-state disarming (no automatic re-arm).
@@ -49,7 +50,7 @@
 - [ ] Test up to four physical phones and independent slots.
 - [ ] Review maintained signed virtual-gamepad backend, license and compatibility; approve installation separately. Test Windows controller recognition and games before claiming native gamepad support.
 
-## Priority 3 — release readiness
+## Priority 3 â€” release readiness
 
 - [ ] Run Gradle test task and Android instrumentation tests in standard CI/dev environment.
 - [ ] Validate fresh Windows setup with Python/Tk and Android scan module; test debug ZIP install instructions.
