@@ -40,8 +40,8 @@
 
 ## Priority 1 — physical connection and controls
 
-- [ ] Launch companion from a normal Windows desktop session; scan Wi-Fi QR on same trusted Wi-Fi. Verify authenticated player slot and live packets. **Known blocker:** receiver listened locally but the phone reported PC unreachable/firewall; exact cause not established.
-- [ ] If blocked, check correct Wi-Fi IPv4, guest-network isolation and trusted private firewall permission. Never disable firewall or expose public networks. Try USB development relay using `start-usb.bat`.
+- [x] Real Android app authenticated twice over Wi-Fi after normal Windows desktop launch and a user-approved scoped Private-network firewall rule. First session disconnected; subsequent session authenticated; receiver then stopped. Long-duration Wi-Fi stability and individual controller inputs remain pending.
+- [x] Wi-Fi troubleshooting: confirmed phone/PC same subnet and local receiver bind; user-approved Private inbound TCP 45820 rule verified. Managed terminal listener did not receive Wi-Fi TCP; normal desktop launch succeeded. Never disable firewall or expose public networks.
 - [x] Actual updated Android app USB QR pairing and heartbeat verified on Realme P1; test client cleanup verified.
 - [x] Receiver stop observed in local log; Phone2Pad ADB reverse mapping removed.
 - [ ] Confirm physical cable disconnect/reconnect while the companion remains open.
