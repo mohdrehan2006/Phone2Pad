@@ -10,6 +10,15 @@
 - [x] USB relay launcher, private address validation and temporary relay cleanup implemented.
 - [x] README, setup instructions and protocol/phase status reviewed.
 
+## Connection diagnostics follow-up (2026-12-31)
+
+- [x] Prioritize active physical LAN adapters; exclude loopback in LAN mode; allow refresh and explicit private IP.
+- [x] Surface endpoint, cumulative TCP/authentication/error/capacity counts and signed capacity rejection.
+- [x] Check the output watchdog before consuming queued input; test reconnect with a fresh session.
+- [ ] Verify Windows adapter enumeration and dashboard layout on real Windows; test Wi-Fi selection across Ethernet, Wi-Fi, VPN, and hotspot.
+- [ ] Build updated Android APK; verify refusal, timeout, stale QR and full-slot messages on real devices.
+- [ ] Verify packaged companion includes the network adapter module.
+
 ## Priority 1 — physical connection and controls
 
 - [ ] Launch companion from a normal Windows desktop session; scan Wi-Fi QR on same trusted Wi-Fi. Verify authenticated player slot and live packets. **Known blocker:** receiver listened locally but the phone reported PC unreachable/firewall; exact cause not established.
