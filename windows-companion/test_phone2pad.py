@@ -5,8 +5,9 @@ import time
 import unittest
 from contextlib import ExitStack
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from app import Dashboard, allowed_host
+from network import parse_adapters, local_adapters
 from protocol import State, ProtocolError, encode, decode, parse_state
 from receiver import Event, Receiver
 from pairing_qr import pairing_matrix,encode_data,gf_mul
@@ -87,6 +88,42 @@ class QrTests(unittest.TestCase):
             pairing_matrix("x"*79)
 
 
+class AdapterTests(unittest.TestCase):
+    def test_prefer_physical_gateway_wifi_and_exclude_public_loopback(self):
+        rows = [
+            dict(address="10.1.0.2", name="Hyper-V virtual", physical=True, gateway=True),
+            dict(address="192.168.10.3", name="Ethernet", physical=True, gateway=True),
+            dict(address="192.168.1.3", name="Wi-Fi", physical=True, gateway=True),
+            dict(address="169.254.5.7", name="Ethernet 2", physical=True, gateway=False),
+            dict(address="127.0.0.1", name="Loopback"),
+            dict(address="8.8.8.8", name="Public"),
+            dict(address="invalid", name="Invalid"),
+            dict(address="172.16.0.3", name="USB hotspot", physical=True, gateway=False),
+        ]
+        self.assertEqual([a.address for a in parse_adapters(json.dumps(rows))],
+                         ["192.168.1.3", "192.168.10.3", "172.16.0.3", "10.1.0.2", "169.254.5.7"])
+
+    def test_single_row_and_duplicates(self):
+        row = dict(address="192.168.1.2", name="Wi-Fi", physical=True, gateway=True)
+        self.assertEqual(parse_adapters(json.dumps(row))[0].name, "Wi-Fi")
+        self.assertEqual(len(parse_adapters(json.dumps([row, row]))), 1)
+        self.assertEqual(parse_adapters("null"), [])
+
+    @patch("network.sys.platform", "linux")
+    @patch("network.socket.getaddrinfo", return_value=[
+        (None, None, None, None, ("127.0.0.1", 0)),
+        (None, None, None, None, ("8.8.8.8", 0))])
+    def test_hostname_fallback_never_selects_loopback(self, _):
+        self.assertEqual(local_adapters(), [])
+
+    @patch("network.sys.platform", "win32")
+    @patch("network.subprocess.run", return_value=SimpleNamespace(stdout="[]"))
+    @patch("network.socket.getaddrinfo")
+    def test_empty_windows_inventory_is_authoritative(self, fallback, _):
+        self.assertEqual(local_adapters(), [])
+        fallback.assert_not_called()
+
+
 class DashboardTests(unittest.TestCase):
     def test_qr_uses_active_receiver_and_no_public_host(self):
         for value in ("192.168.1.8", "10.1.0.1", "172.16.0.1", "169.254.1.1", "127.0.0.1"):
@@ -98,6 +135,11 @@ class DashboardTests(unittest.TestCase):
         dashboard.receiver = None
         with self.assertRaises(RuntimeError):
             Dashboard.pairing_details(dashboard)
+
+    def test_expired_watchdog_disarms_before_queued_state(self):
+        dashboard = SimpleNamespace(armed_slot=1, players={1: SimpleNamespace(last=1.)}, disarm=Mock())
+        Dashboard.check_output_timeout(dashboard, 2.)
+        dashboard.disarm.assert_called_once_with()
 
     def test_stale_state_disarms_only_affected_output(self):
         dashboard = SimpleNamespace(armed_slot=2, disarm=Mock(), network_note=Mock())
@@ -191,7 +233,36 @@ class LoopbackTests(unittest.TestCase):
                     self.assertEqual((event.slot, event.kind), (slot, "state"))
                 with socket.create_connection(("127.0.0.1", server.port), 2) as fifth:
                     fifth.settimeout(2)
-                    self.assertEqual(fifth.recv(1), b"")
+                    with fifth.makefile("rb") as reader:
+                        session = json.loads(reader.readline())["nonce"]
+                        fifth.sendall(encode(dict(type="hello", v=1, session=session, clientNonce="34"*16), TOKEN))
+                        response = decode(reader.readline(), TOKEN)
+                        self.assertEqual(response, dict(type="reject", v=1, session=session,
+                                                        clientNonce="34"*16, reason="slots_full"))
+                    self.assertEqual(server.events.get(timeout=2).kind, "notice")
+                    self.assertEqual(server.connection_stats(), {"tcp": 6, "paired": 4, "rejected": 1, "busy": 1})
+                    self.assertEqual(len(server.clients), 4)
+        finally:
+            server.stop()
+
+    def test_reconnect_uses_fresh_session_and_releases_slot(self):
+        server = Receiver("127.0.0.1", 0, TOKEN, limit=1)
+        server.start()
+        sessions = []
+        try:
+            for _ in range(2):
+                with socket.create_connection(("127.0.0.1", server.port), 2) as client:
+                    client.settimeout(2)
+                    with client.makefile("rb") as reader:
+                        session = json.loads(reader.readline())["nonce"]
+                        sessions.append(session)
+                        client.sendall(encode(dict(type="hello", v=1, session=session, clientNonce="12"*16), TOKEN))
+                        self.assertEqual(decode(reader.readline(), TOKEN)["slot"], 1)
+                        self.assertEqual(server.events.get(timeout=2).kind, "connected")
+                while server.events.get(timeout=2).kind != "disconnected":
+                    pass
+            self.assertNotEqual(sessions[0], sessions[1])
+            self.assertEqual(server.connection_stats()["paired"], 2)
         finally:
             server.stop()
 
