@@ -20,12 +20,27 @@ def relay_mapping(output):
     return None
 
 
+def adb_executable():
+    sdk = Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk" / "platform-tools" / "adb.exe"
+    return str(sdk) if sdk.is_file() else "adb"
+
+
+def authorized_usb_available(runner=subprocess.run):
+    """Select USB only when one authorized wired ADB device is present."""
+    try:
+        result = runner([adb_executable(), "-d", "get-state"], capture_output=True,
+                        text=True, encoding="utf-8", errors="replace", timeout=2.5,
+                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return result.returncode == 0 and result.stdout.strip() == "device"
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 class UsbRelay:
     """Reconnect a single authorized USB phone without changing the QR secret."""
 
     def __init__(self, runner=subprocess.run, interval=1.5):
-        sdk = Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk" / "platform-tools" / "adb.exe"
-        self.adb = str(sdk) if sdk.is_file() else "adb"
+        self.adb = adb_executable()
         self.runner = runner
         self.interval = interval
         self.serial = None
