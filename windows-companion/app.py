@@ -1,10 +1,8 @@
 """Phone2Pad desktop dashboard. Requires Python 3.10+ with Tk; no packages for diagnostics."""
 import argparse
 import csv
-import ipaddress
 import json
 import queue
-import socket
 import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -12,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from protocol import PORT, TIMEOUT, State
 from receiver import Receiver
+from network import Adapter, allowed_host, local_adapters
 from pairing_qr import pairing_matrix
 from outputs import Profile, KeyboardMouse, VirtualXbox, emergency_pressed
 
@@ -20,30 +19,6 @@ PANEL = "#172235"
 FG = "#e3edf9"
 MUTED = "#9baec4"
 ACCENT = "#3aaef1"
-
-
-def allowed_host(address):
-    # Same IPv4 scope as the phone's QR parser. No wildcard/public listeners.
-    try:
-        ip = ipaddress.IPv4Address(address)
-    except ipaddress.AddressValueError:
-        return False
-    return (ip == ipaddress.IPv4Address("127.0.0.1") or
-            any(ip in ipaddress.IPv4Network(net) for net in
-                ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16")))
-
-
-def local_addresses():
-    result = {"127.0.0.1"}
-    try:
-        for item in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            addr = item[4][0]
-            ip = ipaddress.ip_address(addr)
-            if allowed_host(addr) and not ip.is_loopback:
-                result.add(addr)
-    except OSError:
-        pass
-    return sorted(result, key=lambda addr: (addr.startswith("127."), addr))
 
 
 @dataclass
@@ -89,7 +64,12 @@ class Dashboard:
         self.status = tk.StringVar(value="USB mode • receiver stopped" if usb else "Receiver stopped")
         self.network_note = tk.StringVar(value="USB relay: keep phone connected" if usb else "Waiting for connection")
         self.qr_window = None
-        self.host = tk.StringVar(value='127.0.0.1' if usb else local_addresses()[0])
+        self.adapters = [Adapter("127.0.0.1", "USB / ADB reverse")] if usb else local_adapters()
+        self.host = tk.StringVar(value=self.adapters[0].address if self.adapters else "")
+        self.adapter_note = tk.StringVar()
+        self.connection_stats = tk.StringVar(value="Receiver stopped")
+        self.host.trace_add("write", lambda *_: self.update_adapter_note())
+        self.update_adapter_note()
         self.port = tk.StringVar(value=str(PORT))
         self.slot = tk.StringVar(value="1")
         self.mode = tk.StringVar(value="Diagnostics only")
@@ -142,7 +122,7 @@ class Dashboard:
         row = ttk.Frame(pairing, style="Card.TFrame")
         row.pack(fill="x")
         ttk.Label(row, text="Bind IP", style="Card.TLabel").pack(side="left")
-        self.host_box = ttk.Combobox(row, textvariable=self.host, values=local_addresses(), width=20)
+        self.host_box = ttk.Combobox(row, textvariable=self.host, values=[a.address for a in self.adapters], width=17)
         self.host_box.pack(side="left", padx=8)
         if self.usb:
             self.host_box.configure(state="disabled")
@@ -153,7 +133,12 @@ class Dashboard:
             self.port_entry.configure(state="disabled")
         self.start_button = ttk.Button(row, text="Start receiver", command=self.toggle_server)
         self.start_button.pack(side="left", padx=(8,0))
+        self.refresh_button = ttk.Button(row, text="Refresh IPs", command=self.refresh_adapters,
+                                         state="disabled" if self.usb else "normal")
+        self.refresh_button.pack(side="left", padx=5)
         ttk.Label(row, textvariable=self.devices, style="Card.TLabel").pack(side="right")
+        ttk.Label(pairing, textvariable=self.adapter_note, style="Card.TLabel", wraplength=700).pack(anchor="w", pady=(4,0))
+        ttk.Label(pairing, textvariable=self.connection_stats, style="Card.TLabel", wraplength=700).pack(anchor="w", pady=(2,0))
         qr_row = ttk.Frame(pairing, style="Card.TFrame")
         qr_row.pack(fill="x", pady=(8,0))
         self.qr_button = ttk.Button(qr_row, text="Show pairing QR", command=self.show_qr, state="disabled")
@@ -199,6 +184,29 @@ class Dashboard:
         ttk.Label(right, textvariable=self.pressed, style="Card.TLabel", wraplength=450).pack(anchor="w", pady=6)
         ttk.Label(right, textvariable=self.stats, style="Card.TLabel", wraplength=450).pack(anchor="w", pady=6)
 
+    def update_adapter_note(self):
+        address = self.host.get().strip()
+        adapter = next((a for a in self.adapters if a.address == address), None)
+        if adapter:
+            note = adapter.name + " • " + adapter.address
+            if not self.usb and address.startswith("169.254."):
+                note += " • Link-local; check Wi-Fi or hotspot"
+        elif address:
+            note = "Manual IP • verify this address belongs to the PC's active LAN"
+        else:
+            note = "No LAN IPv4 found • connect Wi-Fi, then refresh, or use USB"
+        self.adapter_note.set(note)
+
+    def refresh_adapters(self):
+        if self.receiver or self.usb:
+            return
+        self.adapters = local_adapters()
+        addresses = [a.address for a in self.adapters]
+        self.host_box.configure(values=addresses)
+        if self.host.get() not in addresses:
+            self.host.set(addresses[0] if addresses else "")
+        self.update_adapter_note()
+
     def pairing_details(self):
         if not self.receiver:
             raise RuntimeError("Receiver is not running")
@@ -223,6 +231,8 @@ class Dashboard:
         window.configure(bg=BG)
         window.resizable(False,False)
         ttk.Label(window,text="Open Phone2Pad → Connect to PC → Scan QR",padding=12).pack()
+        ttk.Label(window, text=f"{'USB relay' if self.usb else 'LAN'} • {self.receiver.host}:{self.receiver.port}",
+                  padding=4).pack()
         matrix=pairing_matrix(self.pairing_details())
         cell=8
         canvas=tk.Canvas(window,width=(33+8)*cell,height=(33+8)*cell,bg="white",highlightthickness=0)
@@ -243,6 +253,8 @@ class Dashboard:
             host = self.host.get().strip()
             if not allowed_host(host):
                 raise ValueError("Choose a private IPv4 address assigned to this PC")
+            if not self.usb and host == "127.0.0.1":
+                raise ValueError("Loopback works only in USB relay mode. Select the PC's LAN IP.")
             port = int(self.port.get())
             if not 1024 <= port <= 65535:
                 raise ValueError("Port must be 1024–65535")
@@ -259,6 +271,7 @@ class Dashboard:
         self.qr_button.configure(state="normal")
         self.host_box.configure(state="disabled")
         self.port_entry.configure(state="disabled")
+        self.refresh_button.configure(state="disabled")
         self.start_button.configure(text="Stop receiver")
         self.samples.clear()
 
@@ -275,6 +288,8 @@ class Dashboard:
         self.host_box.configure(state="disabled" if self.usb else "normal")
         self.port_entry.configure(state="disabled" if self.usb else "normal")
         self.start_button.configure(text="Start receiver")
+        self.refresh_button.configure(state="disabled" if self.usb else "normal")
+        self.connection_stats.set("Receiver stopped")
         for n in range(1,5):
             self.tree.item(str(n), values=(n, "Offline"))
 
@@ -354,12 +369,20 @@ class Dashboard:
                 if len(self.samples) > 10000:
                     self.samples = self.samples[-7500:]
 
+    def check_output_timeout(self, now):
+        if self.armed_slot:
+            player = self.players.get(self.armed_slot)
+            if not player or now - player.last > TIMEOUT:
+                self.disarm()
+
     def tick(self):
         now = time.monotonic()
         dt = min(.05, now - self.last_tick)
         self.last_tick = now
         if self.backend and emergency_pressed():
             self.disarm()
+        # Never let queued fresh input hide an expired output watchdog.
+        self.check_output_timeout(now)
         if self.receiver:
             if self.receiver.overflow.is_set():
                 self.disarm()
@@ -372,6 +395,13 @@ class Dashboard:
                     except queue.Empty:
                         break
                     self.handle_event(event)
+                counters = self.receiver.connection_stats()
+                hint = ("Waiting for TCP: check cable/ADB" if self.usb else
+                        "No TCP yet: check selected IP, same Wi-Fi, isolation/firewall") if not counters["tcp"] else (
+                        "TCP reached PC; no successful pairing yet" if not counters["paired"] else
+                        "Authenticated sessions received")
+                self.connection_stats.set(
+                    f"TCP: {counters['tcp']}  •  Paired: {counters['paired']}  •  Pairing errors: {counters['rejected']}  •  Busy: {counters['busy']}\n{hint}")
         if self.armed_slot:
             player = self.players.get(self.armed_slot)
             if not player or now-player.last > TIMEOUT:
