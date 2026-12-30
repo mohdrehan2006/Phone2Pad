@@ -8,7 +8,7 @@ Phone2Pad turns an Android phone into a Windows PC controller, with responsive P
 
 1. Open `android-app/` in Android Studio and sync Gradle. Use SDK 37 (minSdk 24). Connect an authorized Android phone and Run.
 2. Install Python 3.10+ with Tkinter on Windows. Open `windows-companion/start.bat` from the normal Windows desktop session.
-3. Connect both devices to the same trusted private Wi-Fi. The launcher starts the receiver and displays an inline QR on TCP port 45820. If necessary, stop the receiver, select the Wi-Fi adapter IPv4 address (see `ipconfig`), restart and click **Show pairing QR**.
+3. The launcher starts USB mode if a single authorized USB-debugging phone is attached; otherwise it starts Wi-Fi mode. Select Wi-Fi or USB cable directly in the companion after stopping the receiver. USB uses the cable, not Wi-Fi; Wi-Fi requires both devices on the same trusted private network. The receiver displays an inline QR on TCP port 45820. If necessary, stop the receiver, select the Wi-Fi adapter IPv4 address (see `ipconfig`), restart and click **Show pairing QR**.
 4. In the phone app choose **Pair with PC → Scan QR**, scan the current code, select a controller and Continue. GPS or manual token entry is not required. The Google Play services scanner module may require a one-time download.
 5. Use **Diagnostics only** first. Confirm a connected player, button state, joystick axes, triggers and neutral release.
 6. For keyboard/mouse testing, release controls, select one connected player, choose **Keyboard + mouse** and explicitly Enable output. Focus a harmless test target. F12, disconnect, stale state or Stop output disarms it.
@@ -29,7 +29,7 @@ Connect one authorized USB-debugging phone with Android SDK Platform Tools insta
 | Customisation | Layout move/resize/opacity, named profiles, JSON import/export and PC mapping |
 | Output | Keyboard/mouse adapter; optional virtual Xbox adapter, both mock-tested |
 | Safety | Explicit arming, stale/disconnect/overflow failsafe, F12 |
-| Verification | 30 Windows tests passed; updated Android debug build and Gradle unit-test task passed; real USB transport and Android QR pairing/heartbeat verified; manual controls and gameplay pending |
+| Verification | 32 Windows tests passed; updated Android debug build and Gradle unit-test task passed; real USB transport and Android QR pairing/heartbeat verified; manual controls and gameplay pending |
 
 The PlayStation layout omits the touchpad by the product owner's design request. The editable component design is in [Figma](https://www.figma.com/design/Q3pc2PBCzwlp2KhT8TLEG5/Phone2Pad-Controller-Components?node-id=4-4). The layout is not claimed to be pixel-identical to a reference.
 
