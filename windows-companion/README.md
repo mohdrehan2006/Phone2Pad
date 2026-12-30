@@ -2,6 +2,18 @@
 
 Run start.bat or python app.py --pair in this directory from a normal Windows desktop session; this starts the receiver and opens the QR. Python 3.10 or newer with Tk is sufficient for connectivity, live diagnostics and native Windows keyboard/mouse output. No administrative rights should be needed. Use a private trusted LAN only.
 
+## Connection troubleshooting
+
+The dashboard ranks active physical Windows adapters, preferring those with a gateway and Wi-Fi where applicable; virtual/VPN and link-local addresses are ranked lower. It detects addresses through a read-only PowerShell query, with a hostname fallback if the query fails. Select the actual interface shared with your phone; no ranking can know which network the phone uses. Stop the receiver and use Refresh IPs after changing Wi-Fi or hotspot. If no address is found, enter the PC's actual private IPv4 manually or use the USB launcher. LAN mode never defaults to loopback.
+
+The QR window displays the bound endpoint (without displaying the secret as text). Counters reset on receiver start:
+- **TCP 0:** traffic has not reached this listener; verify IP, network, guest isolation and trusted private firewall access, or ADB reverse for USB.
+- **TCP > 0 but Paired 0:** a TCP connection reached the receiver; verify the current QR and look at the most recent notice. A pairing may still be in progress.
+- **Pairing errors / Busy:** failed or aborted handshakes / capacity or pending-handshake limits. A valid fifth phone gets a signed slots-full response; existing players remain connected.
+- **Paired:** cumulative successful handshakes (including reconnects), not simultaneous player count. Never automatically re-arm after reconnect.
+
+The companion never changes firewall rules. A successful socket test on localhost does not establish Wi-Fi or USB connectivity.
+
 ## Output modes
 
 - **Diagnostics only:** default; no keyboard, mouse or virtual controller output.
