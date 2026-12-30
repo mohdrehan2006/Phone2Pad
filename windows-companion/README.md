@@ -12,7 +12,7 @@ The connection card has an inline QR, bound endpoint, relay status and live coun
 - **Pairing errors / Busy:** failed or aborted handshakes / capacity or pending-handshake limits. A valid fifth phone gets a signed slots-full response; existing players remain connected.
 - **Paired:** cumulative successful handshakes (including reconnects), not simultaneous player count. Never automatically re-arm after reconnect.
 
-The companion never changes firewall rules. A successful socket test on localhost does not establish Wi-Fi or USB connectivity.
+The companion never changes firewall rules. A successful socket test on localhost does not establish Wi-Fi or USB connectivity. Actual Wi-Fi pairing was verified after a normal Windows desktop launch and user-approved scoped private-network firewall permission. If a managed execution session cannot accept LAN traffic, close that receiver and launch start.bat from the normal desktop. Do not disable firewall or allow public-network access.
 
 ## Output modes
 
