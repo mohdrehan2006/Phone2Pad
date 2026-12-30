@@ -13,7 +13,7 @@ from pathlib import Path
 from protocol import PORT, TIMEOUT, State
 from receiver import Receiver
 from network import Adapter, allowed_host, local_adapters
-from usb_relay import UsbRelay
+from usb_relay import UsbRelay, authorized_usb_available
 from pairing_qr import pairing_matrix
 from outputs import Profile, KeyboardMouse, VirtualXbox, emergency_pressed
 
@@ -52,6 +52,8 @@ class Dashboard:
     def __init__(self, root, usb=False):
         self.root = root
         self.usb = usb
+        self.lan_host = ""
+        self.lan_port = str(PORT)
         root.title("Phone2Pad • Windows companion")
         root.geometry("1180x810")
         root.minsize(1020, 745)
@@ -79,7 +81,8 @@ class Dashboard:
         self.host = tk.StringVar(value=self.adapters[0].address if self.adapters else "")
         self.adapter_note = tk.StringVar()
         self.connection_stats = tk.StringVar(value="TCP 0   Paired 0   Errors 0   Busy 0")
-        self.relay_note = tk.StringVar(value="USB not started" if usb else "Select your phone's Wi-Fi network")
+        self.relay_note = tk.StringVar(value="Connect an authorized USB-debugging phone. Wi-Fi is not required." if usb else "Select your phone's Wi-Fi network")
+        self.transport_help = tk.StringVar(value="USB cable / no Wi-Fi" if usb else "Wi-Fi / local network")
         self.link_state = tk.StringVar(value="OFFLINE")
         self.packet_value = tk.StringVar(value="0")
         self.interval_value = tk.StringVar(value="--")
@@ -164,12 +167,21 @@ class Dashboard:
         body.columnconfigure(1, weight=1)
         body.rowconfigure(0, weight=1)
 
-        pairing = self.card(body, "Connect a phone", padding=14)
+        pairing = self.card(body, "Connect a phone", padding=12)
         pairing.grid(row=0, column=0, sticky="ns", padx=(0,14))
-        ttk.Label(pairing, text="USB cable" if self.usb else "Local network",
-                  style="CardMuted.TLabel").pack(anchor="w")
+        transport=ttk.Frame(pairing,style="Card.TFrame")
+        transport.pack(fill="x",pady=(0,3))
+        transport.columnconfigure(0,weight=1,uniform="transport")
+        transport.columnconfigure(1,weight=1,uniform="transport")
+        self.lan_button=ttk.Button(transport,text="Wi-Fi",command=lambda:self.select_transport(False))
+        self.usb_button=ttk.Button(transport,text="USB cable",command=lambda:self.select_transport(True))
+        self.lan_button.grid(row=0,column=0,sticky="ew",padx=(0,4))
+        self.usb_button.grid(row=0,column=1,sticky="ew",padx=(4,0))
+        ttk.Label(pairing,textvariable=self.transport_help,style="CardMuted.TLabel",
+                  wraplength=278).pack(anchor="w")
+        self.refresh_transport_buttons()
         form = ttk.Frame(pairing, style="Card.TFrame")
-        form.pack(fill="x", pady=(8,0))
+        form.pack(fill="x", pady=(5,0))
         ttk.Label(form, text="PC address", style="CardMuted.TLabel").grid(row=0,column=0,sticky="w")
         ttk.Label(form, text="Port", style="CardMuted.TLabel").grid(row=0,column=1,sticky="w",padx=(8,0))
         self.host_box = ttk.Combobox(form, textvariable=self.host,
@@ -181,7 +193,7 @@ class Dashboard:
             self.host_box.configure(state="disabled")
             self.port_entry.configure(state="disabled")
         ttk.Label(pairing, textvariable=self.adapter_note, style="CardMuted.TLabel",
-                  wraplength=278).pack(anchor="w",pady=(5,8))
+                  wraplength=278).pack(anchor="w",pady=(3,5))
         actions = ttk.Frame(pairing, style="Card.TFrame")
         actions.pack(fill="x")
         self.start_button = ttk.Button(actions,text="Start receiver",style="Primary.TButton",command=self.toggle_server)
@@ -191,12 +203,12 @@ class Dashboard:
         self.refresh_button.pack(side="left",padx=(7,0))
         self.qr_canvas = tk.Canvas(pairing,width=246,height=246,bg=SURFACE,
                                    highlightthickness=1,highlightbackground=BORDER)
-        self.qr_canvas.pack(pady=(13,7))
+        self.qr_canvas.pack(pady=(8,5))
         self.qr_button = ttk.Button(pairing,text="Show QR",command=self.toggle_qr,state="disabled")
         self.qr_button.pack(fill="x")
         ttk.Label(pairing,text="In the phone app: Pair with PC > Scan QR",
-                  style="CardMuted.TLabel",wraplength=278).pack(anchor="w",pady=(8,3))
-        ttk.Label(pairing,textvariable=self.relay_note,style="Card.TLabel",wraplength=278).pack(anchor="w",pady=(3,9))
+                  style="CardMuted.TLabel",wraplength=278).pack(anchor="w",pady=(5,2))
+        ttk.Label(pairing,textvariable=self.relay_note,style="Card.TLabel",wraplength=278).pack(anchor="w",pady=(3,5))
         ttk.Label(pairing,textvariable=self.connection_stats,style="CardMuted.TLabel",
                   wraplength=278).pack(anchor="w")
         self.close_qr()
@@ -262,6 +274,43 @@ class Dashboard:
         footer.grid(row=2,column=0,sticky="ew",pady=(9,0))
         ttk.Label(footer,textvariable=self.network_note,style="Muted.TLabel",wraplength=830).pack(side="left",fill="x",expand=True)
         ttk.Label(footer,text="F12 stops output",style="Muted.TLabel").pack(side="right",padx=(10,0))
+
+    def refresh_transport_buttons(self):
+        locked = self.receiver is not None
+        self.lan_button.configure(style="Selected.TButton" if not self.usb else "Slot.TButton",
+                                  state="disabled" if locked else "normal")
+        self.usb_button.configure(style="Selected.TButton" if self.usb else "Slot.TButton",
+                                  state="disabled" if locked else "normal")
+        mode = "USB / no Wi-Fi" if self.usb else "Wi-Fi / LAN"
+        self.transport_help.set(mode + (" | Stop to switch" if locked else ""))
+
+    def select_transport(self, usb):
+        # Do not silently disconnect users or change QR while an active receiver exists.
+        if self.receiver or self.usb == usb:
+            return False
+        self.disarm()
+        if not self.usb:
+            self.lan_host, self.lan_port = self.host.get(), self.port.get()
+        self.usb = usb
+        if usb:
+            self.adapters = [Adapter("127.0.0.1","USB / ADB reverse")]
+            self.host.set("127.0.0.1")
+            self.port.set(str(PORT))
+        else:
+            self.adapters = local_adapters()
+            addresses = [a.address for a in self.adapters]
+            self.host.set(self.lan_host if self.lan_host in addresses else (addresses[0] if addresses else ""))
+            self.port.set(self.lan_port)
+        self.host_box.configure(values=[a.address for a in self.adapters],state="disabled" if usb else "normal")
+        self.port_entry.configure(state="disabled" if usb else "normal")
+        self.refresh_button.configure(state="disabled" if usb else "normal")
+        self.status.set("USB receiver stopped" if usb else "Wi-Fi receiver stopped")
+        self.relay_note.set("Connect an authorized USB-debugging phone. Wi-Fi is not required." if usb else "Connect phone and PC to the same trusted Wi-Fi.")
+        self.network_note.set("USB uses ADB over the cable." if usb else "Wi-Fi uses the selected LAN address.")
+        self.close_qr()
+        self.update_adapter_note()
+        self.refresh_transport_buttons()
+        return True
 
     def update_adapter_note(self):
         address = self.host.get().strip()
@@ -344,7 +393,8 @@ class Dashboard:
         if self.usb:
             self.relay = UsbRelay()
             self.relay.start()
-        self.status.set("Listening on " + host + ":" + str(receiver.port))
+        self.status.set(("USB" if self.usb else "Wi-Fi") + "  |  " + host + ":" + str(receiver.port))
+        self.refresh_transport_buttons()
         self.network_note.set("USB: scan the QR with the cable attached." if self.usb else "Scan QR on the same trusted Wi-Fi. If unreachable, check private firewall access or use USB relay.")
         self.qr_button.configure(state="normal")
         self.host_box.configure(state="disabled")
@@ -365,13 +415,14 @@ class Dashboard:
         self.players.clear()
         self.close_qr()
         self.qr_button.configure(state="disabled")
-        self.status.set("Receiver stopped")
+        self.status.set("USB receiver stopped" if self.usb else "Wi-Fi receiver stopped")
+        self.refresh_transport_buttons()
         self.host_box.configure(state="disabled" if self.usb else "normal")
         self.port_entry.configure(state="disabled" if self.usb else "normal")
         self.start_button.configure(text="Start receiver")
         self.refresh_button.configure(state="disabled" if self.usb else "normal")
         self.connection_stats.set("TCP 0   Paired 0   Errors 0   Busy 0")
-        self.relay_note.set("USB not started" if self.usb else "Select your phone's Wi-Fi network")
+        self.relay_note.set("Connect an authorized USB-debugging phone. Wi-Fi is not required." if self.usb else "Select your phone's Wi-Fi network")
         self.refresh_slots()
 
     def refresh_slots(self):
@@ -649,7 +700,9 @@ class Dashboard:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--usb", action="store_true", help="Default to local ADB reverse relay")
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument("--usb", action="store_true", help="Preselect USB cable / local ADB reverse")
+    modes.add_argument("--auto", action="store_true", help="Prefer an authorized wired phone, otherwise Wi-Fi")
     parser.add_argument("--pair", action="store_true", help="Start receiver and display local pairing QR")
     args = parser.parse_args()
     try:
@@ -660,7 +713,7 @@ if __name__ == "__main__":
     except OSError:
         pass
     root = tk.Tk()
-    dashboard = Dashboard(root,usb=args.usb)
+    dashboard = Dashboard(root,usb=args.usb or (args.auto and authorized_usb_available()))
     if args.pair:
         def pair():
             dashboard.toggle_server()
