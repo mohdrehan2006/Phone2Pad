@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from app import Dashboard, allowed_host
 from network import parse_adapters, local_adapters
-from usb_relay import UsbRelay, relay_mapping
+from usb_relay import UsbRelay, relay_mapping, authorized_usb_available
 from protocol import State, ProtocolError, encode, decode, parse_state
 from receiver import Event, Receiver
 from pairing_qr import pairing_matrix,encode_data,gf_mul
@@ -130,6 +130,17 @@ class UsbRelayTests(unittest.TestCase):
     def result(stdout="", returncode=0):
         return SimpleNamespace(stdout=stdout, returncode=returncode)
 
+    def test_auto_mode_prefers_authorized_wired_phone_only(self):
+        runner=Mock(return_value=self.result("device\n"))
+        self.assertTrue(authorized_usb_available(runner))
+        self.assertEqual(runner.call_args.args[0][-2:],["-d","get-state"])
+        runner.return_value=self.result("unauthorized",1)
+        self.assertFalse(authorized_usb_available(runner))
+        runner.return_value=self.result("offline")
+        self.assertFalse(authorized_usb_available(runner))
+        runner.side_effect=OSError("adb not installed")
+        self.assertFalse(authorized_usb_available(runner))
+
     def test_exact_mapping_parser(self):
         self.assertEqual(relay_mapping("UsbFfs tcp:45820 tcp:45820\n"), "tcp:45820")
         self.assertEqual(relay_mapping("UsbFfs tcp:45820 tcp:1234"), "tcp:1234")
@@ -188,6 +199,12 @@ class DashboardTests(unittest.TestCase):
         dashboard.receiver = None
         with self.assertRaises(RuntimeError):
             Dashboard.pairing_details(dashboard)
+
+    def test_active_receiver_prevents_transport_switch(self):
+        dashboard=SimpleNamespace(receiver=object(),usb=False,disarm=Mock())
+        self.assertFalse(Dashboard.select_transport(dashboard,True))
+        self.assertFalse(dashboard.usb)
+        dashboard.disarm.assert_not_called()
 
     def test_expired_watchdog_disarms_before_queued_state(self):
         dashboard = SimpleNamespace(armed_slot=1, players={1: SimpleNamespace(last=1.)}, disarm=Mock())
