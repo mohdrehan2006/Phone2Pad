@@ -1,6 +1,6 @@
 # Windows companion
 
-Run start.bat or python app.py --pair in this directory from a normal Windows desktop session; this starts the receiver and opens the QR. Python 3.10 or newer with Tk is sufficient for connectivity, live diagnostics and native Windows keyboard/mouse output. No administrative rights should be needed. Use a private trusted LAN only.
+Run start.bat from a normal Windows desktop session. It prefers USB cable if one authorized wired ADB phone is attached, otherwise starts Wi-Fi. Use the Wi-Fi / USB cable buttons to select a transport after stopping the receiver. You can also run python app.py --pair for Wi-Fi, or start-usb.bat for explicit USB. Python 3.10 or newer with Tk is sufficient for connectivity, live diagnostics and native Windows keyboard/mouse output. No administrative rights should be needed. Use a private trusted LAN only.
 
 ## Connection troubleshooting
 
@@ -48,4 +48,4 @@ Install Android SDK Platform Tools and connect one authorized USB debugging phon
 
 ## Desktop dashboard
 
-The redesigned dark dashboard shows the inline pairing QR, selected endpoint, USB readiness, four player slots, live controller schematic and input metrics. Output remains disabled until explicitly armed. Local rotating companion.log records receiver/session/relay events without tokens or device serials; it is ignored by Git. Run the launcher from the normal Windows desktop rather than a temporary command execution session to keep it alive during phone testing.
+The redesigned dark dashboard includes a Wi-Fi / USB cable selector. USB mode binds only 127.0.0.1:45820 and uses the authorized USB ADB reverse relay; it does not require Wi-Fi or a router. USB debugging and an authorized cable connection are currently required. The dashboard shows the inline pairing QR, selected endpoint, USB readiness, four player slots, live controller schematic and input metrics. Output remains disabled until explicitly armed. Local rotating companion.log records receiver/session/relay events without tokens or device serials; it is ignored by Git. Run the launcher from the normal Windows desktop rather than a temporary command execution session to keep it alive during phone testing.
