@@ -16,7 +16,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot "README.md") -Destination $stage
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "documentation") -Destination $stage -Recurse
 $win = Join-Path $stage "windows-companion"
 New-Item -ItemType Directory -Path $win | Out-Null
-foreach($name in @("app.py","protocol.py","receiver.py","network.py","outputs.py","pairing_qr.py","start.bat","start-usb.bat","README.md")) {
+foreach($name in @("app.py","protocol.py","receiver.py","network.py","usb_relay.py","outputs.py","pairing_qr.py","start.bat","start-usb.bat","README.md")) {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot "windows-companion\$name") -Destination $win
 }
 Compress-Archive -LiteralPath $stage -DestinationPath "$stage.zip"
