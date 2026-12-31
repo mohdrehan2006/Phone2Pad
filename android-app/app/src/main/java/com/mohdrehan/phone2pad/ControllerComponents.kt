@@ -130,8 +130,8 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
         val faceClusterSize = minOf(shortSide * 0.46f, controllerWidth * 0.25f)
-        val faceCenterX = controllerWidth * 0.855f
-        val faceCenterY = controllerHeight * 0.465f
+        val faceCenterX = controllerWidth * 0.865f
+        val faceCenterY = controllerHeight * 0.485f
         val stickDiameter = shortSide * 0.33f
         val dpadDiameter = minOf(shortSide * 0.36f, controllerWidth * 0.19f)
         val smallControlDiameter = maxOf(38.dp, shortSide * 0.085f)
@@ -150,10 +150,10 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 label = "L1",
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
-                x = 0.036f,
-                y = 0.095f,
+                x = 0.065f,
+                y = 0.168f,
                 width = 0.19f,
-                height = 0.135f,
+                height = 0.13f,
                 pressed = input.pressedButtons[ControllerButton.LEFT_SHOULDER] == true,
                 onPressed = { input.setButton(ControllerButton.LEFT_SHOULDER, it) }
             )
@@ -162,10 +162,10 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 label = "R1",
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
-                x = 0.774f,
-                y = 0.095f,
+                x = 0.745f,
+                y = 0.168f,
                 width = 0.19f,
-                height = 0.135f,
+                height = 0.13f,
                 pressed = input.pressedButtons[ControllerButton.RIGHT_SHOULDER] == true,
                 onPressed = { input.setButton(ControllerButton.RIGHT_SHOULDER, it) }
             )
@@ -175,10 +175,10 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 label = "L2",
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
-                x = 0.043f,
-                y = 0.765f,
+                x = 0.085f,
+                y = 0.035f,
                 width = 0.185f,
-                height = 0.145f,
+                height = 0.12f,
                 value = input.leftTriggerValue,
                 onValue = input::setLeftTrigger
             )
@@ -187,16 +187,16 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 label = "R2",
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
-                x = 0.772f,
-                y = 0.765f,
+                x = 0.73f,
+                y = 0.035f,
                 width = 0.185f,
-                height = 0.145f,
+                height = 0.12f,
                 value = input.rightTriggerValue,
                 onValue = input::setRightTrigger
             )
 
             DPadControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.135f, controllerHeight * 0.415f, dpadDiameter, "DPAD"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.17f, controllerHeight * 0.50f, dpadDiameter, "DPAD"),
                 input = input
             )
 
@@ -208,7 +208,7 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
 
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.315f, controllerHeight * 0.68f, stickDiameter, "L3"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.32f, controllerHeight * 0.69f, stickDiameter, "L3"),
                 label = "L3",
                 value = input.leftStickValue,
                 pressed = input.pressedButtons[ControllerButton.L3] == true,
@@ -217,7 +217,7 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
             )
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.64f, controllerHeight * 0.68f, stickDiameter, "R3"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.69f, controllerHeight * 0.69f, stickDiameter, "R3"),
                 label = "R3",
                 value = input.rightStickValue,
                 pressed = input.pressedButtons[ControllerButton.R3] == true,
@@ -226,7 +226,7 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
             )
 
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.375f, controllerHeight * 0.345f, smallControlDiameter, "SHARE"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.34f, controllerHeight * 0.445f, smallControlDiameter, "SHARE"),
                 label = "▣",
                 description = "Share",
                 button = ControllerButton.SHARE,
@@ -235,7 +235,7 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 iconAsset = R.drawable.ps_share_icon
             )
             CenterControl(
-                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.435f, controllerHeight * 0.342f, centerHorizontalWidth, centerHorizontalHeight, "KEYBOARD"),
+                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.425f, controllerHeight * 0.445f, centerHorizontalWidth, centerHorizontalHeight, "KEYBOARD"),
                 label = "⌨",
                 description = "Keyboard shortcut",
                 button = ControllerButton.KEYBOARD,
@@ -245,7 +245,7 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 iconSize = 20.dp
             )
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.345f, guideDiameter, "GUIDE"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.50f, controllerHeight * 0.445f, guideDiameter, "GUIDE"),
                 label = "PS",
                 description = "PlayStation button",
                 button = ControllerButton.GUIDE,
@@ -256,14 +256,14 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 lowerNeonArc = true
             )
             SettingsControl(
-                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.565f, controllerHeight * 0.342f, centerHorizontalWidth, centerHorizontalHeight, "SETTINGS"),
+                modifier = Modifier.centeredRectAt(controllerWidth, controllerHeight, controllerWidth * 0.575f, controllerHeight * 0.445f, centerHorizontalWidth, centerHorizontalHeight, "SETTINGS"),
                 input = input,
                 iconAsset = R.drawable.ps_settings_icon,
                 onOpenSettings = { showSettings = !showSettings },
                 iconSize = 20.dp
             )
             CenterControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.625f, controllerHeight * 0.345f, smallControlDiameter, "MENU"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.66f, controllerHeight * 0.445f, smallControlDiameter, "MENU"),
                 label = "☰",
                 description = "Options",
                 button = ControllerButton.MENU,
@@ -333,7 +333,7 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
                 x = 0.073f,
-                y = 0.062f,
+                y = 0.14f,
                 width = 0.17f,
                 height = 0.14f,
                 pressed = input.pressedButtons[ControllerButton.LEFT_SHOULDER] == true,
@@ -346,7 +346,7 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
                 x = 0.757f,
-                y = 0.062f,
+                y = 0.14f,
                 width = 0.17f,
                 height = 0.14f,
                 pressed = input.pressedButtons[ControllerButton.RIGHT_SHOULDER] == true,
@@ -440,10 +440,10 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 label = "LT",
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
-                x = 0.044f,
-                y = 0.738f,
-                width = 0.19f,
-                height = 0.16f,
+                x = 0.09f,
+                y = 0.025f,
+                width = 0.17f,
+                height = 0.105f,
                 value = input.leftTriggerValue,
                 onValue = input::setLeftTrigger,
                 accent = Color(0xFFB4D1D7)
@@ -453,10 +453,10 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 label = "RT",
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
-                x = 0.766f,
-                y = 0.738f,
-                width = 0.19f,
-                height = 0.16f,
+                x = 0.74f,
+                y = 0.025f,
+                width = 0.17f,
+                height = 0.105f,
                 value = input.rightTriggerValue,
                 onValue = input::setRightTrigger,
                 accent = Color(0xFFB4D1D7)

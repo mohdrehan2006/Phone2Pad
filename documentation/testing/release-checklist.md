@@ -48,6 +48,16 @@
 - [ ] Verify display stays awake for a sustained trial, both layouts on physical screen, all rapid taps and two-button combinations through the receiver, and actual game response.
 - [ ] Test the visual editor and presets in a normal Windows desktop session.
 
+## Updated 4K controller references (2026-12-31)
+
+- [x] Added the owner-provided PlayStation and Xbox 4K references to `documentation/design/references/`; implementation remains component-based Compose.
+- [x] Repositioned PlayStation L2/R2 above L1/R1 and aligned the large controls and compact utility row to the updated reference; moved Xbox LT/RT above LB/RB.
+- [x] Android debug build and 12/12 Android unit tests passed after the layout change.
+- [x] Windows companion suite passed 35/35 on Python 3.14.11; the companion requires Python 3.10+ with Tk.
+- [x] Built the debug bundle with the APK and complete Windows companion source.
+- [ ] Install this exact build on the Pixel and inspect both layouts in landscape at the target display size. No phone was attached during this build.
+- [ ] Verify the connected controls and Windows desktop dashboard with the updated APK and companion; preserve the pending multi-touch, Wi-Fi/USB recovery and game-output checks above.
+
 ## Priority 1 — physical connection and controls
 
 - [x] Real Android app authenticated twice over Wi-Fi after normal Windows desktop launch and a user-approved scoped Private-network firewall rule. First session disconnected; subsequent session authenticated; receiver then stopped. Long-duration Wi-Fi stability and individual controller inputs remain pending.
