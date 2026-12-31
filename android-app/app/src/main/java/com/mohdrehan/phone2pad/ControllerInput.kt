@@ -38,6 +38,13 @@ class ControllerInputState(private val preferences: SharedPreferences) {
     val pressedButtons = mutableStateMapOf<ControllerButton, Boolean>()
     var editing by mutableStateOf(false)
         private set
+    var suspended by mutableStateOf(false)
+        private set
+    fun updateSuspended(enabled: Boolean) {
+        if (suspended == enabled) return
+        suspended = enabled
+        releaseAll()
+    }
     fun updateEditing(enabled: Boolean) {
         releaseAll()
         editing = enabled
@@ -53,7 +60,7 @@ class ControllerInputState(private val preferences: SharedPreferences) {
     )
     private fun publish() = onSnapshot?.invoke(snapshot())
     fun setTilt(value: Offset) {
-        if (editing) return
+        if (editing || suspended) return
         tilt = Offset(value.x.coerceIn(-1f, 1f), value.y.coerceIn(-1f, 1f))
         publish()
     }
@@ -80,7 +87,7 @@ class ControllerInputState(private val preferences: SharedPreferences) {
         private set
 
     fun setButton(button: ControllerButton, isPressed: Boolean) {
-        if (editing || (pressedButtons[button] == true) == isPressed) return
+        if (editing || suspended || (pressedButtons[button] == true) == isPressed) return
         if (isPressed) {
             pressedButtons[button] = true
         } else {
@@ -90,25 +97,25 @@ class ControllerInputState(private val preferences: SharedPreferences) {
     }
 
     fun setLeftStick(value: Offset) {
-        if (editing) return
+        if (editing || suspended) return
         leftStickValue = value
         publish()
     }
 
     fun setRightStick(value: Offset) {
-        if (editing) return
+        if (editing || suspended) return
         rightStickValue = value
         publish()
     }
 
     fun setLeftTrigger(value: Float) {
-        if (editing) return
+        if (editing || suspended) return
         leftTriggerValue = value.coerceIn(0f, 1f)
         publish()
     }
 
     fun setRightTrigger(value: Float) {
-        if (editing) return
+        if (editing || suspended) return
         rightTriggerValue = value.coerceIn(0f, 1f)
         publish()
     }
@@ -129,7 +136,7 @@ class ControllerInputState(private val preferences: SharedPreferences) {
     }
 
     fun setDirectionalButtons(buttons: Set<ControllerButton>) {
-        if (editing) return
+        if (editing || suspended) return
         val normalized = buttons.toMutableSet()
         if (ControllerButton.DPAD_LEFT in normalized && ControllerButton.DPAD_RIGHT in normalized) {
             normalized.removeAll(setOf(ControllerButton.DPAD_LEFT, ControllerButton.DPAD_RIGHT))
@@ -144,6 +151,16 @@ class ControllerInputState(private val preferences: SharedPreferences) {
             } else {
                 pressedButtons.remove(button)
             }
+        }
+        publish()
+    }
+
+    /** Update the whole face cluster at once so a combo is one input snapshot. */
+    fun setFaceButtons(buttons: Set<ControllerButton>) {
+        if (editing || suspended) return
+        if (FACE_BUTTONS.all { (pressedButtons[it] == true) == (it in buttons) }) return
+        FACE_BUTTONS.forEach { button ->
+            if (button in buttons) pressedButtons[button] = true else pressedButtons.remove(button)
         }
         publish()
     }
@@ -165,6 +182,9 @@ private val DIRECTIONAL_BUTTONS = setOf(
     ControllerButton.DPAD_LEFT,
     ControllerButton.DPAD_RIGHT
 )
+
+private val FACE_BUTTONS = setOf(ControllerButton.FACE_TOP, ControllerButton.FACE_RIGHT,
+    ControllerButton.FACE_BOTTOM, ControllerButton.FACE_LEFT)
 
 private const val PREFERENCE_HAPTICS = "controller_haptics_enabled"
 private const val PREFERENCE_CLICK_SOUNDS = "controller_click_sounds_enabled"

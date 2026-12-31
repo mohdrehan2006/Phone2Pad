@@ -26,4 +26,4 @@ The trigger check confirms pressed/released appearance only; it does not verify 
 
 ## Current development revision
 
-Updated debug APK installed on Realme P1. Both layouts have spaced vector arrows and corrected direction sectors; 10 Android JVM tests pass. Physical multi-touch and end-to-end PC behavior remain pending. See [release checklist](release-checklist.md).
+Updated debug APK installed on Realme P1 (RMX3870) on 2026-12-31. Both layouts have spaced vector arrows, corrected direction sectors, enlarged face buttons and four adjacent-pair combo zones. 12 Android JVM tests pass. The PlayStation screen was visually checked on the physical phone without overlap; simultaneous face-button/combo highlighting and neutral release were observed. Android window manager confirmed KEEP_SCREEN_ON. Xbox physical-screen checks, every rapid tap/pair through the PC receiver, real game combo response and a sustained awake-screen trial remain pending. See [release checklist](release-checklist.md).

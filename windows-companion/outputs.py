@@ -130,6 +130,19 @@ class Input(ctypes.Structure):
     _fields_ = [("type", wintypes.DWORD), ("data", InputUnion)]
 
 
+def keyboard_event(name, down, scan):
+    """Construct a physical-key SendInput event, falling back to the virtual key."""
+    flags = 0 if down else 0x0002  # KEYEVENTF_KEYUP
+    if scan and (scan >> 8) in (0, 0xE0):
+        flags |= 0x0008  # KEYEVENTF_SCANCODE
+        if scan >> 8 == 0xE0:
+            flags |= 0x0001  # KEYEVENTF_EXTENDEDKEY
+        return Input(1, InputUnion(ki=KeyboardInput(0, scan & 0xFF, flags, 0, 0)))
+    if name in ("UP", "DOWN", "LEFT", "RIGHT"):
+        flags |= 0x0001
+    return Input(1, InputUnion(ki=KeyboardInput(KEYS[name], 0, flags, 0, 0)))
+
+
 class WinInjector:
     def __init__(self):
         if os.name != "nt":
@@ -137,6 +150,8 @@ class WinInjector:
         self.user = ctypes.WinDLL("user32", use_last_error=True)
         self.user.SendInput.argtypes = (wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int)
         self.user.SendInput.restype = wintypes.UINT
+        self.user.MapVirtualKeyW.argtypes = (wintypes.UINT, wintypes.UINT)
+        self.user.MapVirtualKeyW.restype = wintypes.UINT
 
     def send(self, event):
         if self.user.SendInput(1, ctypes.byref(event), ctypes.sizeof(Input)) != 1:
@@ -147,8 +162,8 @@ class WinInjector:
             flags = {"LMB": (2,4), "RMB": (8,16)}[name][not down]
             self.send(Input(0, InputUnion(mi=MouseInput(0, 0, 0, flags, 0, 0))))
         else:
-            flags = (0 if down else 2) | (1 if name in ("UP","DOWN","LEFT","RIGHT") else 0)
-            self.send(Input(1, InputUnion(ki=KeyboardInput(KEYS[name], 0, flags, 0, 0))))
+            scan = self.user.MapVirtualKeyW(KEYS[name], 4)  # MAPVK_VK_TO_VSC_EX
+            self.send(keyboard_event(name, down, scan))
 
     def move(self, dx, dy):
         if dx or dy:

@@ -106,7 +106,7 @@ fun PcConnectionDialog(initial: ConnectionConfig?, onConnect: (ConnectionConfig?
     )
 }
 
-/** One socket per foreground controller screen. Backgrounding closes the connection and releases controls. */
+/** Keep the session through brief focus interruptions; stop when actually backgrounded. */
 @Composable
 fun controllerConnectionStatus(input: ControllerInputState, controller: ControllerType, config: ConnectionConfig?): String {
     val context = LocalContext.current
@@ -132,12 +132,16 @@ fun controllerConnectionStatus(input: ControllerInputState, controller: Controll
         }
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> start()
-                Lifecycle.Event.ON_PAUSE -> stop()
+                Lifecycle.Event.ON_RESUME -> { input.updateSuspended(false); start() }
+                Lifecycle.Event.ON_PAUSE -> input.updateSuspended(true)
+                Lifecycle.Event.ON_STOP -> stop()
                 else -> Unit
             }
         }
-        if (owner == null || owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) start()
+        if (owner == null || owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            input.updateSuspended(false)
+            start()
+        } else input.updateSuspended(true)
         owner?.lifecycle?.addObserver(observer)
         onDispose {
             owner?.lifecycle?.removeObserver(observer)

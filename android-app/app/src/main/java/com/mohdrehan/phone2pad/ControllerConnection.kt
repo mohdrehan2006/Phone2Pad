@@ -7,8 +7,11 @@ import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.EOFException
+import java.net.ConnectException
 import java.net.InetSocketAddress
+import java.net.NoRouteToHostException
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.LinkedBlockingDeque
@@ -21,6 +24,7 @@ import javax.crypto.spec.SecretKeySpec
 const val PHONE2PAD_PORT = 45820
 private const val MAX_FRAME = 4096
 private const val VERSION = 1
+private class SlotsFullException : Exception()
 
 data class ConnectionConfig(val host: String, val port: Int, val token: String) {
     fun isValid() = isLocalIpv4(host) && port in 1..65535 && token.matches(Regex("[0-9a-f]{32}"))
@@ -147,8 +151,12 @@ class ControllerClient(
                         .put("session", session).put("clientNonce", clientNonce), config.token))
                     output.flush()
                     val welcome = Wire.decode(Wire.readLine(input), config.token)
-                    require(welcome.getString("type") == "welcome" && welcome.getInt("v") == VERSION &&
+                    require(welcome.getInt("v") == VERSION &&
                         welcome.getString("session") == session && welcome.getString("clientNonce") == clientNonce)
+                    // The rejection is HMAC-verified and bound to this handshake.
+                    if (welcome.optString("type") == "reject" && welcome.optString("reason") == "slots_full")
+                        throw SlotsFullException()
+                    require(welcome.getString("type") == "welcome")
                     val slot = welcome.getInt("slot")
                     require(slot in 1..4)
                     stage = "stream"
@@ -186,8 +194,18 @@ class ControllerClient(
                 return
             } catch (error: Exception) {
                 val message = when (stage) {
-                    "connect" -> if (config.host == "127.0.0.1") "USB relay unavailable • check cable and receiver" else "Cannot reach PC • check Wi-Fi/firewall"
-                    "pair" -> "Pairing rejected • scan the current PC QR"
+                    "connect" -> when {
+                        config.host == "127.0.0.1" -> "USB relay unavailable • check cable and receiver"
+                        error is ConnectException -> "PC refused connection • check receiver/IP"
+                        error is NoRouteToHostException -> "No route to PC • check Wi-Fi/IP"
+                        error is SocketTimeoutException -> "PC not responding • check Wi-Fi/IP/firewall"
+                        else -> "Cannot reach PC • check Wi-Fi/IP"
+                    }
+                    "pair" -> when (error) {
+                        is SlotsFullException -> "All player slots occupied • retrying"
+                        is SocketTimeoutException -> "PC reached, pairing timed out • retrying"
+                        else -> "Pairing rejected • scan the current PC QR"
+                    }
                     else -> "Connection interrupted • retrying"
                 }
                 status(message)

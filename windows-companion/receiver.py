@@ -1,5 +1,6 @@
 """Authenticated LAN receiver; diagnostics only until a local operator arms output."""
 import json
+import logging
 import queue
 import secrets
 import socket
@@ -15,6 +16,9 @@ class Event:
     slot: int
     kind: str
     value: object = None
+
+
+LOG = logging.getLogger("phone2pad")
 
 
 STREAM_TIMEOUT = 2.5  # transport retry threshold; output still disarms at 750 ms
@@ -37,6 +41,11 @@ class Receiver:
         self.discovery_socket = None
         self.threads = []
         self.overflow = threading.Event()
+        self.stats = {"tcp": 0, "paired": 0, "rejected": 0, "busy": 0}
+
+    def connection_stats(self):
+        with self.lock:
+            return dict(self.stats)
 
     def emit(self, event):
         try:
@@ -57,6 +66,7 @@ class Receiver:
             raise
         self.listener = listener
         self.port = listener.getsockname()[1]
+        LOG.info("Receiver listening on local port %s", self.port)
         thread = threading.Thread(target=self.accept_loop, daemon=True)
         self.threads.append(thread)
         thread.start()
@@ -97,7 +107,12 @@ class Receiver:
             except OSError:
                 break
             with self.lock:
-                if len(self.pending) >= self.limit * 2 or len(self.clients) >= self.limit:
+                if self.stop_event.is_set():
+                    conn.close()
+                    break
+                self.stats["tcp"] += 1
+                if len(self.pending) >= self.limit * 2:
+                    self.stats["busy"] += 1
                     conn.close()
                     continue
                 self.pending.add(conn)
@@ -135,11 +150,20 @@ class Receiver:
                             return
                         slot = next((n for n in range(1, self.limit + 1) if n not in self.clients), None)
                         if slot is None:
-                            raise ProtocolError("All player slots occupied")
-                        self.clients[slot] = conn
-                        self.pending.discard(conn)
+                            self.stats["busy"] += 1
+                        else:
+                            self.clients[slot] = conn
+                            self.pending.discard(conn)
+                    if slot is None:
+                        conn.sendall(encode({"type": "reject", "v": VERSION, "session": session,
+                                            "clientNonce": client_nonce, "reason": "slots_full"}, self.token))
+                        self.emit(Event(0, "notice", "All player slots occupied. Disconnect a phone to continue."))
+                        return
                     conn.sendall(encode({"type": "welcome", "v": VERSION, "session": session,
                                         "clientNonce": client_nonce, "slot": slot}, self.token))
+                    with self.lock:
+                        self.stats["paired"] += 1
+                    LOG.info("Player %s authenticated", slot)
                     self.emit(Event(slot, "connected", address[0]))
                     stage = "stream"
                     conn.settimeout(STREAM_TIMEOUT)
@@ -156,6 +180,9 @@ class Receiver:
                         conn.sendall(encode({"type": "ack", "v": VERSION, "session": session, "seq": seq}, self.token))
         except (OSError, EOFError, ProtocolError, ValueError) as exc:
             if not self.stop_event.is_set():
+                if stage == "pairing":
+                    with self.lock:
+                        self.stats["rejected"] += 1
                 if isinstance(exc, ProtocolError):
                     reason = "Authentication or packet rejected" if stage == "pairing" else "Invalid input packet"
                 elif isinstance(exc, TimeoutError):
@@ -165,17 +192,20 @@ class Receiver:
                 else:
                     reason = "Socket ended (" + type(exc).__name__ + ")"
                 msg = f"{stage.title()}: {reason}"
+                LOG.info("%s", msg)
                 print(msg, flush=True)
                 self.emit(Event(slot or 0, "notice", msg))
         finally:
             with self.lock:
                 self.pending.discard(conn)
                 if slot is not None:
+                    LOG.info("Player %s disconnected", slot)
                     self.emit(Event(slot, "disconnected"))
                     self.clients.pop(slot, None)
 
     def stop(self):
         self.stop_event.set()
+        LOG.info("Receiver stopped")
         for listener in (self.listener, self.discovery_socket):
             if listener:
                 listener.close()

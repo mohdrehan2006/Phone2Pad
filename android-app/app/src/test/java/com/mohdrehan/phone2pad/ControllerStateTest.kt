@@ -102,6 +102,45 @@ class ControllerStateTest {
         assertTrue(distance + side / 2 < .5f)
     }
 
+    @Test fun faceButtonsAndOneThumbCombos() {
+        val top = ControllerButton.FACE_TOP
+        val right = ControllerButton.FACE_RIGHT
+        val bottom = ControllerButton.FACE_BOTTOM
+        val left = ControllerButton.FACE_LEFT
+        fun at(x: Float, y: Float) = FaceGeometry.buttons(x, y, 100f, 100f)
+        assertEquals(setOf(top), at(50f, 20f))
+        assertEquals(setOf(top), at(64f, 21f)) // visible button beats angular combo
+        assertEquals(setOf(right), at(80f, 50f))
+        assertEquals(setOf(bottom), at(50f, 80f))
+        assertEquals(setOf(left), at(20f, 50f))
+        assertEquals(setOf(top,right), at(75.5f,24.5f))
+        assertEquals(setOf(bottom,right), at(75.5f,75.5f))
+        assertEquals(setOf(bottom,left), at(24.5f,75.5f))
+        assertEquals(setOf(top,left), at(24.5f,24.5f))
+        assertTrue(at(50f,50f).isEmpty())
+        assertTrue(at(-1f,50f).isEmpty())
+    }
+
+    @Test fun combosPublishAtomicallyAndPauseReleasesEverything() {
+        val input = state()
+        val frames = mutableListOf<InputSnapshot>()
+        input.onSnapshot = { frames.add(it) }
+        val both = setOf(ControllerButton.FACE_BOTTOM, ControllerButton.FACE_TOP)
+        input.setFaceButtons(both)
+        assertEquals(1,frames.size)
+        assertEquals(both, frames.last().buttons)
+        input.setDirectionalButtons(setOf(ControllerButton.DPAD_LEFT))
+        input.setFaceButtons(emptySet())
+        assertEquals(setOf(ControllerButton.DPAD_LEFT),frames.last().buttons)
+        input.updateSuspended(true)
+        input.setFaceButtons(both)
+        input.setLeftStick(Offset(1f,1f))
+        assertEquals(InputSnapshot(), input.snapshot())
+        input.updateSuspended(false)
+        input.setFaceButtons(both)
+        assertEquals(both,input.snapshot().buttons)
+    }
+
     @Test fun repeatedDirectionsAreNotRepublishedAndReleaseWorks() {
         val input = state()
         val frames = mutableListOf<InputSnapshot>()

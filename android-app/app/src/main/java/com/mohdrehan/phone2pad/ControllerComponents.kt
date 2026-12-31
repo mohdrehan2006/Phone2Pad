@@ -129,11 +129,9 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
         val controllerWidth = maxWidth
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
-        val faceDiameter = (shortSide * 0.12f).coerceIn(36.dp, 64.dp)
-        val faceHorizontalGap = faceDiameter * 1.12f
-        val faceVerticalGap = faceDiameter * 1.12f
-        val faceCenterX = controllerWidth * 0.86f
-        val faceCenterY = controllerHeight * 0.44f
+        val faceClusterSize = minOf(shortSide * 0.46f, controllerWidth * 0.25f)
+        val faceCenterX = controllerWidth * 0.855f
+        val faceCenterY = controllerHeight * 0.465f
         val stickDiameter = shortSide * 0.33f
         val dpadDiameter = minOf(shortSide * 0.36f, controllerWidth * 0.19f)
         val smallControlDiameter = maxOf(38.dp, shortSide * 0.085f)
@@ -202,41 +200,10 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 input = input
             )
 
-            FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter, "FACE_TOP"),
-                label = "△",
-                description = "Triangle",
-                button = ControllerButton.FACE_TOP,
-                color = Color(0xFF29D8C8),
+            FaceCluster(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY, faceClusterSize, "FACE_CLUSTER"),
                 input = input,
-                surfaceAsset = R.drawable.ps_face_triangle
-            )
-            FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter, "FACE_LEFT"),
-                label = "□",
-                description = "Square",
-                button = ControllerButton.FACE_LEFT,
-                color = Color(0xFFED79D1),
-                input = input,
-                surfaceAsset = R.drawable.ps_face_square
-            )
-            FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter, "FACE_RIGHT"),
-                label = "○",
-                description = "Circle",
-                button = ControllerButton.FACE_RIGHT,
-                color = Color(0xFFFF6679),
-                input = input,
-                surfaceAsset = R.drawable.ps_face_circle
-            )
-            FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter, "FACE_BOTTOM"),
-                label = "×",
-                description = "Cross",
-                button = ControllerButton.FACE_BOTTOM,
-                color = Color(0xFF61A2FF),
-                input = input,
-                surfaceAsset = R.drawable.ps_face_cross
+                controller = ControllerType.PLAYSTATION
             )
 
             AnalogStick(
@@ -250,7 +217,7 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
             )
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.685f, controllerHeight * 0.68f, stickDiameter, "R3"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.64f, controllerHeight * 0.68f, stickDiameter, "R3"),
                 label = "R3",
                 value = input.rightStickValue,
                 pressed = input.pressedButtons[ControllerButton.R3] == true,
@@ -349,11 +316,9 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
         val controllerWidth = maxWidth
         val controllerHeight = maxHeight
         val shortSide = minOf(controllerWidth, controllerHeight)
-        val faceDiameter = (shortSide * 0.12f).coerceIn(36.dp, 64.dp)
-        val faceHorizontalGap = faceDiameter * 1.12f
-        val faceVerticalGap = faceDiameter * 1.12f
-        val faceCenterX = controllerWidth * 0.765f
-        val faceCenterY = controllerHeight * 0.385f
+        val faceClusterSize = minOf(shortSide * 0.46f, controllerWidth * 0.25f)
+        val faceCenterX = controllerWidth * 0.84f
+        val faceCenterY = controllerHeight * 0.43f
         val stickDiameter = shortSide * 0.30f
         val dpadDiameter = minOf(shortSide * 0.34f, controllerWidth * 0.18f)
         val guideDiameter = shortSide * 0.145f
@@ -421,46 +386,15 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 accent = XboxGreen
             )
 
-            FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY - faceVerticalGap, faceDiameter, "FACE_TOP"),
-                label = "Y",
-                description = "Xbox Y button",
-                button = ControllerButton.FACE_TOP,
-                color = Color(0xFFFFD733),
+            FaceCluster(
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY, faceClusterSize, "FACE_CLUSTER"),
                 input = input,
-                surfaceAsset = R.drawable.xbox_face_y
-            )
-            FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX - faceHorizontalGap, faceCenterY, faceDiameter, "FACE_LEFT"),
-                label = "X",
-                description = "Xbox X button",
-                button = ControllerButton.FACE_LEFT,
-                color = Color(0xFF33C9F3),
-                input = input,
-                surfaceAsset = R.drawable.xbox_face_x
-            )
-            FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX + faceHorizontalGap, faceCenterY, faceDiameter, "FACE_RIGHT"),
-                label = "B",
-                description = "Xbox B button",
-                button = ControllerButton.FACE_RIGHT,
-                color = Color(0xFFFF4654),
-                input = input,
-                surfaceAsset = R.drawable.xbox_face_b
-            )
-            FaceButton(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, faceCenterX, faceCenterY + faceVerticalGap, faceDiameter, "FACE_BOTTOM"),
-                label = "A",
-                description = "Xbox A button",
-                button = ControllerButton.FACE_BOTTOM,
-                color = Color(0xFF4FE45A),
-                input = input,
-                surfaceAsset = R.drawable.xbox_face_a
+                controller = ControllerType.XBOX
             )
 
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.63f, controllerHeight * 0.625f, stickDiameter, "R3"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.60f, controllerHeight * 0.655f, stickDiameter, "R3"),
                 label = "R3",
                 value = input.rightStickValue,
                 pressed = input.pressedButtons[ControllerButton.R3] == true,
@@ -890,27 +824,88 @@ private fun DPadControl(
 }
 
 @Composable
-private fun FaceButton(
-    modifier: Modifier,
-    label: String,
-    description: String,
-    button: ControllerButton,
-    color: Color,
-    input: ControllerInputState,
-    surfaceAsset: Int
-) {
-    TactileSurface(
-        modifier = modifier,
-        label = label,
-        description = description,
-        pressed = input.pressedButtons[button] == true,
-        shape = CircleShape,
-        accent = color,
-        input = input,
-        onPressed = { input.setButton(button, it) },
-        fontSize = 34.sp,
-        surfaceAsset = surfaceAsset
-    )
+private fun FaceCluster(modifier: Modifier, input: ControllerInputState, controller: ControllerType) {
+    val ps = controller == ControllerType.PLAYSTATION
+    val feedback by rememberUpdatedState(rememberInputFeedback(input))
+    val accent = if (ps) NeonBlue else XboxGreen
+    val labels = if (ps) listOf("Triangle", "Circle", "Cross", "Square") else listOf("Y", "B", "A", "X")
+    val assets = if (ps) listOf(R.drawable.ps_face_triangle, R.drawable.ps_face_circle,
+        R.drawable.ps_face_cross, R.drawable.ps_face_square) else listOf(R.drawable.xbox_face_y,
+        R.drawable.xbox_face_b, R.drawable.xbox_face_a, R.drawable.xbox_face_x)
+    val buttons = listOf(ControllerButton.FACE_TOP, ControllerButton.FACE_RIGHT,
+        ControllerButton.FACE_BOTTOM, ControllerButton.FACE_LEFT)
+    val axes = listOf(Offset(0f,-1f), Offset(1f,0f), Offset(0f,1f), Offset(-1f,0f))
+    BoxWithConstraints(modifier = modifier
+        .pointerInput(input, input.editing, input.suspended) {
+            if (input.editing || input.suspended) return@pointerInput
+            awaitEachGesture {
+                val touches = linkedMapOf<androidx.compose.ui.input.pointer.PointerId, Set<ControllerButton>>()
+                var previous = emptySet<ControllerButton>()
+                fun publish() {
+                    val next = touches.values.flatten().toSet()
+                    if (next != previous) {
+                        input.setFaceButtons(next)
+                        if ((next - previous).isNotEmpty()) feedback()
+                        previous = next
+                    }
+                }
+                fun buttonsAt(position: Offset) = FaceGeometry.buttons(position.x, position.y,
+                    size.width.toFloat(), size.height.toFloat())
+                try {
+                    val down = awaitFirstDown()
+                    down.consume()
+                    touches[down.id] = buttonsAt(down.position)
+                    publish()
+                    while (touches.isNotEmpty()) {
+                        val event = awaitPointerEvent()
+                        event.changes.forEach { change ->
+                            if (change.isConsumed || !change.pressed) {
+                                if (touches.remove(change.id) != null && !change.isConsumed) change.consume()
+                            } else if (change.id in touches || !change.previousPressed) {
+                                touches[change.id] = buttonsAt(change.position)
+                                change.consume()
+                            }
+                        }
+                        publish()
+                    }
+                } finally { input.setFaceButtons(emptySet()) }
+            }
+        }.semantics { contentDescription = "Face buttons: tap two-button plus zones for combos" }) {
+        val unit = minOf(maxWidth, maxHeight)
+        val centerX = maxWidth / 2f
+        val centerY = maxHeight / 2f
+        val diameter = unit * FaceGeometry.BUTTON_FRACTION
+        val distance = unit * FaceGeometry.BUTTON_DISTANCE
+        // The corner chips are intentional two-button targets, not overlapping hit boxes.
+        for (index in 0..3) {
+            val next = (index+1)%4
+            val corner = axes[index] + axes[next]
+            val combo = unit * FaceGeometry.COMBO_FRACTION
+            val active = input.pressedButtons[buttons[index]] == true && input.pressedButtons[buttons[next]] == true
+            Box(modifier = Modifier.offset(centerX + unit*FaceGeometry.COMBO_DISTANCE*corner.x-combo/2f,
+                centerY + unit*FaceGeometry.COMBO_DISTANCE*corner.y-combo/2f).size(combo)
+                .clip(CircleShape).background(if (active) accent else Color(0xFF172538))
+                .border(1.dp, if (active) Color.White else accent.copy(alpha=.65f), CircleShape)
+                .semantics { contentDescription = "${labels[index]} and ${labels[next]} combo" },
+                contentAlignment = Alignment.Center) {
+                Text("+", color = if (active) Color.Black else LabelWhite, fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp)
+            }
+        }
+        for (index in 0..3) {
+            val active = input.pressedButtons[buttons[index]] == true
+            val axis = axes[index]
+            Box(modifier = Modifier.offset(centerX+distance*axis.x-diameter/2f,
+                centerY+distance*axis.y-diameter/2f).size(diameter)
+                .graphicsLayer { scaleX = if (active) .92f else 1f; scaleY = scaleX },
+                contentAlignment = Alignment.Center) {
+                Image(painterResource(assets[index]), contentDescription = labels[index],
+                    contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                if (active) Box(Modifier.fillMaxSize().clip(CircleShape)
+                    .background(accent.copy(alpha=.16f)).border(2.dp, accent, CircleShape))
+            }
+        }
+    }
 }
 
 @Composable

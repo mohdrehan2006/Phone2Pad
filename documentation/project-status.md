@@ -1,31 +1,30 @@
-# Project checklist — development version
+# Project status - development preview
 
-Base: main 4d9d510. Development branch prepared for review. Labels: implemented, partial/validation pending, and blocked.
+Last reviewed: 2026-12-31. The latest Android and Windows development version includes the following changes. Individual software tests and reported hands-on observations are distinct from full release acceptance.
 
 | Phase | Development status | Outstanding validation / decision |
 | --- | --- | --- |
-| 0 Repository audit | Audited tracked source and Windows placeholder; development workspace copy created. | Integrate reviewed patch into intended Git branch. |
-| 1 Controller UI | Existing independent Compose PS/Xbox layouts retained; connection and editor controls added. | Updated reference matching and device visual/multi-touch acceptance remain. |
-| 2 Local controller interaction | Full-state snapshots, input neutralization, tilt/calibration and release integrated. Touchpad remains omitted by product-owner direction. | Hands-on multi-touch, background/rotation, motion sensor accuracy. |
-| 3 Customisation/profiles | Android drag/size/opacity, named layout persistence and JSON import/export; Windows per-layout remapping and profile persistence. | Hands-on edit/import/export validation, advanced remap acceptance. |
-| 4 Windows companion | Tk dashboard, 4 slots, diagnostics, output configuration, profile and CSV export. | Live phone pairing and all UI interactions on target PC. |
-| 5 Protocol/Wi-Fi | TCP state protocol, HMAC challenge-response, QR-only pairing, private IPv4 checks, ACK/heartbeat, retry, USB development fallback and output failsafe; documentation. | Actual LAN/USB pairing and reconnect behavior; security review; no encryption yet. |
-| 6 Mapping | Validation and neutral common state, configurable keyboard/mouse output and mapping. | Real SendInput/game behavior; unit tests use a fake injector. |
-| 7 Virtual gamepad | Optional adapter and fake-device test. ViGEmBus is retired; not bundled or installed. | Owner-approved maintained signed backend, real Windows controller recognition and licensing. |
-| 8 Gameplay | Manual end-to-end checklist. | Real game and controller recognition tests required. |
-| 9 Performance | RTT display, receiver intervals, sequences, diagnostics CSV. | Real latency, reliability, battery, recovery benchmark and additional transport decision. |
-| 10 Advanced | Tilt, calibration, named profiles and 4 concurrent diagnostic player sessions; output chooses one slot. | Multiple simultaneous gamepad outputs and hands-on multi-phone tests. |
-| 11 Release | Architecture, protocol, security, setup and verification docs; local debug packaging script. | Owner must select licence, approve driver/release and publish after hardware testing. |
+| 0 Repository audit | Source audited; local build and packaging workflow in place. | Maintainer acceptance and project licensing. |
+| 1 Controller UI | Independent PS/Xbox Compose layouts; spaced D-pad arrows, enlarged face buttons and adjacent combo zones. | Actual Xbox-screen inspection, every rapid tap and pair in game. |
+| 2 Local interaction | Atomic face combinations, multi-touch union, neutral release, tilt calibration and keep-screen-on while controller is foreground. | Sustained awake-screen trial, all inputs, background/rotation and sensor accuracy. |
+| 3 Customisation | Android drag/resize/opacity and named profiles; visual click-to-bind Windows editor with independent layouts and presets. | Normal-desktop editor acceptance and complete profile roundtrip testing. |
+| 4 Windows companion | Unified dark dashboard, inline QR, four diagnostic slots, output controls, logs and CSV export. | Full live-control coverage and multi-phone acceptance. |
+| 5 Transport | QR-only authenticated TCP, Wi-Fi and USB cable mode via authorized ADB; receiver watchdog and reconnect diagnostics. Real pairing verified on both transports. | Sustained sessions, cable recovery, stale QR and capacity UI scenarios; encryption/security review. |
+| 6 Mapping | Windows scan-code input, configurable keyboard/mouse mapping, visual picker, default and TekkenPlay presets. | Repeat keyboard game and combo tests; confirm disarm behavior. |
+| 7 Virtual gamepad | Optional virtual Xbox adapter mock-tested; no kernel driver bundled. | Select maintained signed backend and verify actual Windows recognition and licensing. |
+| 8 Gameplay | User reported keyboard-mode browser gameplay working. | Validate latest combo update in real game; test native controller if supported later. |
+| 9 Performance | RTT, receiver intervals, sequence diagnostics and CSV. | Defined latency/reliability/battery benchmark. |
+| 10 Advanced | Tilt, calibration, profiles and four independent diagnostic sessions; output selects one slot. | Multiple physical phones and simultaneous gamepad output design. |
+| 11 Release | Setup, source, protocol, security, test plan and debug package available locally. | CI/instrumentation testing, fresh-machine install, owner acceptance, licensing and versioned release. |
 
-## Observed validation (this development session)
+## Validation recorded
 
-- Original main debug application installed on Realme RMX3870 before modifications.
-- Updated Android debug build succeeded in Android Studio, then installed on the same Realme; application launched.
-- Windows dashboard visually inspected and receiver listening on the selected private LAN IPv4 address.
-- 19 Windows automated tests passed, including real authenticated localhost socket handshake/full state/timeout. The virtual backend and keyboard injector tests use mocks; they do not prove OS recognition.
-- 10 Android JVM unit tests passed against the current compiled Android classes with JUnit and local dependencies. Latest QR-only build succeeded and installed on Realme P1. The Gradle test task should be run in CI.
-- Wi-Fi phone-to-PC physical verification, multi-touch/gameplay, virtual-controller recognition, battery and performance measurements are not yet established.
+- Android Gradle debug build and unit test task passed (12 tests); APK installed and launched on Realme P1 while preserving application data. Physical PlayStation face cluster and combo highlighting inspected. Keep-screen-on confirmed in Android window manager.
+- Windows companion suite: 35 tests passed, including authenticated sockets, reconnect, relay handling, profile validation and mocked outputs. Visual editor smoke: four tabs, click-to-bind picker and Apply mapping.
+- Wi-Fi QR pairing verified following a normal Windows launch and scoped private firewall permission. Android USB QR pairing and heartbeat verified; cable removal disconnected the stream. User reported both connection modes and keyboard-mode gameplay working before the latest ergonomics changes.
+- Debug package ZIP integrity and inclusion of current companion modules, presets and APK verified locally. Private profiles, tokens, logs, signing keys and local SDK paths must be kept out of source control.
+- Physical sustained operation, all latest face-button combinations in games, fresh setup, general battery/latency claims and actual virtual Xbox recognition remain pending. The foreground controller does not auto-sleep; intentionally exiting/backgrounding the controller still disconnects safely.
 
 ## Next steps
 
-See the [release and validation checklist](testing/release-checklist.md). The desktop receiver started, but the real phone reported PC unreachable/firewall. That issue is not confirmed resolved; test a normal desktop launch and USB relay before gameplay.
+Use the [release and validation checklist](testing/release-checklist.md) and [end-to-end plan](testing/end-to-end.md). Prioritize the latest visual mapping and face-button game test, repeated cable recovery and sustained Wi-Fi/USB reliability. Native gamepad support requires a separate driver/backend decision.

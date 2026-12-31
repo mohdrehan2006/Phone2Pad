@@ -1,6 +1,18 @@
 # Windows companion
 
-Run start.bat or python app.py --pair in this directory from a normal Windows desktop session; this starts the receiver and opens the QR. Python 3.10 or newer with Tk is sufficient for connectivity, live diagnostics and native Windows keyboard/mouse output. No administrative rights should be needed. Use a private trusted LAN only.
+Run start.bat from a normal Windows desktop session. It prefers USB cable if one authorized wired ADB phone is attached, otherwise starts Wi-Fi. Use the Wi-Fi / USB cable buttons to select a transport after stopping the receiver. You can also run python app.py --pair for Wi-Fi, or start-usb.bat for explicit USB. Python 3.10 or newer with Tk is sufficient for connectivity, live diagnostics and native Windows keyboard/mouse output. No administrative rights should be needed. Use a private trusted LAN only.
+
+## Connection troubleshooting
+
+The dashboard ranks active physical Windows adapters, preferring those with a gateway and Wi-Fi where applicable; virtual/VPN and link-local addresses are ranked lower. It detects addresses through a read-only PowerShell query, with a hostname fallback if the query fails. Select the actual interface shared with your phone; no ranking can know which network the phone uses. Stop the receiver and use Refresh IPs after changing Wi-Fi or hotspot. If no address is found, enter the PC's actual private IPv4 manually or use the USB launcher. LAN mode never defaults to loopback.
+
+The connection card has an inline QR, bound endpoint, relay status and live counters (without displaying the secret as text). Counters reset on receiver start:
+- **TCP 0:** traffic has not reached this listener; verify IP, network, guest isolation and trusted private firewall access, or ADB reverse for USB.
+- **TCP > 0 but Paired 0:** a TCP connection reached the receiver; verify the current QR and look at the most recent notice. A pairing may still be in progress.
+- **Pairing errors / Busy:** failed or aborted handshakes / capacity or pending-handshake limits. A valid fifth phone gets a signed slots-full response; existing players remain connected.
+- **Paired:** cumulative successful handshakes (including reconnects), not simultaneous player count. Never automatically re-arm after reconnect.
+
+The companion never changes firewall rules. A successful socket test on localhost does not establish Wi-Fi or USB connectivity. Actual Wi-Fi pairing was verified after a normal Windows desktop launch and user-approved scoped private-network firewall permission. If a managed execution session cannot accept LAN traffic, close that receiver and launch start.bat from the normal desktop. Do not disable firewall or allow public-network access.
 
 ## Output modes
 
@@ -16,7 +28,9 @@ A maintained, signed and redistributable replacement must be independently evalu
 
 ## Mapping profiles
 
-Edit mapping opens the full JSON profile. For keyboard buttons use strings A-Z, 0-9, UP/DOWN/LEFT/RIGHT, SPACE, ENTER, ESC, TAB, SHIFT, CTRL, LMB/RMB, or null. The buttons and playstation_buttons maps allow layout-specific remaps. virtual_buttons maps console-neutral control names to virtual Xbox positions. trigger_keys is a two-element list. motion_mouse enables optional calibrated tilt mouse movement. mouse_speed and threshold control analog sensitivity. Export saves a reusable file, Import validates and loads it. The active profile is stored locally in active-profile.json (ignored by Git).
+**Edit mapping** opens a visual editor. Select PlayStation, Xbox, Virtual Xbox or Sticks & triggers, then click a binding and choose a key/button in the picker (or press a supported keyboard key). Select **Unassigned** to disable a binding. Profile presets include default Keyboard + mouse and TekkenPlay Player 1. Name and Apply mapping to save; explicit Enable output is still required. The two keyboard layouts remain independent. Stick and motion toggles, mouse speed, trigger bindings and analog threshold can be changed without JSON editing. Existing JSON profiles remain importable/exportable; the active profile is stored locally in active-profile.json (ignored by Git).
+
+Keyboard output uses physical Windows scan codes where available, with a virtual-key fallback. Native virtual Xbox mode still requires a separately approved driver. The local log records output arm/disarm/errors but does not record key presses.
 
 ## Safety and diagnostics
 
@@ -32,4 +46,8 @@ Use Show pairing QR after starting the receiver. The QR includes the IP, port an
 
 ## USB developer testing
 
-Install Android SDK Platform Tools and connect one authorized USB debugging phone. Run start-usb.bat; it binds 127.0.0.1:45820 and uses a temporary ADB reverse mapping. Scan its QR. Close normally to remove the relay. If a previous run left a mapping, inspect adb -d reverse --list and remove only Phone2Pad's own mapping. Physical USB testing is pending. See [release checklist](../documentation/testing/release-checklist.md).
+Install Android SDK Platform Tools and connect one authorized USB debugging phone. Run start-usb.bat; it binds 127.0.0.1:45820 before managing the temporary ADB reverse mapping. Wait until the connection card says USB relay ready, then scan the inline QR. The receiver retains the same QR while running and automatically restores an absent mapping when the same authorized USB phone reconnects. It will not overwrite another target on the port or automatically switch to a different phone. Close normally to remove the exact Phone2Pad relay; an identical leftover mapping is adopted safely on the next start. A receiver restart still requires scanning a fresh QR. Physical USB pairing and heartbeat have been verified with the Android UI; repeated automatic cable-reconnect and sustained gameplay testing remain pending. See [release checklist](../documentation/testing/release-checklist.md).
+
+## Desktop dashboard
+
+The redesigned dark dashboard includes a Wi-Fi / USB cable selector. USB mode binds only 127.0.0.1:45820 and uses the authorized USB ADB reverse relay; it does not require Wi-Fi or a router. USB debugging and an authorized cable connection are currently required. The dashboard shows the inline pairing QR, selected endpoint, USB readiness, four player slots, live controller schematic and input metrics. Output remains disabled until explicitly armed. Local rotating companion.log records receiver/session/relay events without tokens or device serials; it is ignored by Git. Run the launcher from the normal Windows desktop rather than a temporary command execution session to keep it alive during phone testing.
