@@ -34,6 +34,27 @@ class ControllerStateTest {
         assertEquals(InputSnapshot(), frames.last())
     }
 
+    @Test fun releasingOneTouchPreservesOtherHeldControls() {
+        val input = state()
+        input.setButton(ControllerButton.FACE_LEFT, true)
+        input.setLeftStick(Offset(0.35f, -0.6f))
+        input.setButton(ControllerButton.FACE_BOTTOM, true)
+        input.setRightStick(Offset(-0.4f, 0.5f))
+
+        input.setButton(ControllerButton.FACE_LEFT, false)
+        val stillHeld = input.snapshot()
+        assertEquals(setOf(ControllerButton.FACE_BOTTOM), stillHeld.buttons)
+        assertEquals(0.35f, stillHeld.lx, 0.001f)
+        assertEquals(-0.6f, stillHeld.ly, 0.001f)
+        assertEquals(-0.4f, stillHeld.rx, 0.001f)
+        assertEquals(0.5f, stillHeld.ry, 0.001f)
+
+        input.setButton(ControllerButton.FACE_BOTTOM, false)
+        input.setLeftStick(Offset.Zero)
+        input.setRightStick(Offset.Zero)
+        assertEquals(InputSnapshot(), input.snapshot())
+    }
+
     @Test fun analogSnapshotsCoalesceWhileButtonAndStickEdgesStayPrompt() {
         val idle = InputSnapshot()
         val firstMove = InputSnapshot(lx = 0.3f)
