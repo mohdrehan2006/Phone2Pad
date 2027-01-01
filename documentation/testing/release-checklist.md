@@ -22,6 +22,7 @@
 - [x] User confirmed all eight D-pad directions and both L2/R2 trigger inputs appeared in the dashboard over USB.
 - [x] On the Pixel 7a over USB, an ADB touch held Xbox A while the app was sent to the background. The receiver logged Player 1 disconnecting and authenticated again when the app returned to the foreground. The button appeared neutral on return.
 - [x] Repeated physical USB cable removal and reconnection on the Pixel 7a. The companion logged Player 1 disconnecting and automatically authenticating again. The user confirmed the dashboard cleared a held button when the cable was removed.
+- [x] With keyboard output armed, the Windows companion logged output disarming after a physical USB disconnect. Player 1 authenticated again without another arm event.
 - [x] Windows regression test confirms that disconnect releases a held keyboard mapping through a mock injector and that fresh input after reconnect leaves output disabled. The Windows suite passed 36 tests.
 - [ ] Confirm that a physical cable unplug during a held control releases a real Windows key and keeps output disarmed after reconnect.
 - [ ] Repeat cable recovery/soaks and test more control combinations. Backgrounding closes the controller socket on `ON_STOP` by design.
