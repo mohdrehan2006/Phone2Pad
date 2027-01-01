@@ -38,9 +38,10 @@ Last reviewed: 2027-01-01. The latest Android and Windows development version in
 - USB background recovery: an ADB touch held Xbox A on the Pixel 7a. Sending Phone2Pad to the background disconnected Player 1, and returning to the app reconnected automatically with the button neutral on screen. The Windows regression test exercised key release and reconnect with a mock injector.
 - Physical USB disconnect: the user confirmed the dashboard cleared a held button during a cable unplug. In a separate keyboard output trial, the companion logged disarming 19 ms after recording Player 1's disconnect. It restored the relay and re-authenticated Player 1 without automatically arming output.
 - Notepad keyboard output on 2027-01-02: Xbox A produced two spaces. The companion recorded disarming on USB disconnect and then re-authenticated without rearming. After recovery, Windows reported Space up and the Notepad buffer stayed at two spaces.
+- The user confirmed that F12 disabled keyboard output in the Windows companion while the Pixel was connected.
 - Debug package ZIP integrity and inclusion of current companion modules, presets and APK verified locally. Private profiles, tokens, logs, signing keys and local SDK paths must be kept out of source control.
 - Physical sustained operation, all latest face-button combinations in games, fresh setup, general battery/latency claims and actual virtual Xbox recognition remain pending. The foreground controller does not auto-sleep; intentionally exiting/backgrounding the controller still disconnects safely.
 
 ## Next steps
 
-Test F12 in a blank text editor, then repeat Wi-Fi recovery and test both layouts with the latest APK in a game. The remaining production checks are in the [release and validation checklist](testing/release-checklist.md) and [end-to-end plan](testing/end-to-end.md).
+Repeat Wi-Fi recovery and test both layouts with the latest APK in a game. The remaining production checks are in the [release and validation checklist](testing/release-checklist.md) and [end-to-end plan](testing/end-to-end.md).
