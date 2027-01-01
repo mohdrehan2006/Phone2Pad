@@ -18,6 +18,7 @@ import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.abs
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
@@ -57,6 +58,13 @@ data class InputSnapshot(
     val lt: Float = 0f, val rt: Float = 0f,
     val tiltX: Float = 0f, val tiltY: Float = 0f
 )
+
+internal fun InputSnapshot.hasContinuousInput(): Boolean =
+    abs(lx) > 0.01f || abs(ly) > 0.01f || abs(rx) > 0.01f || abs(ry) > 0.01f ||
+        lt > 0.01f || rt > 0.01f || abs(tiltX) > 0.01f || abs(tiltY) > 0.01f
+
+internal fun InputSnapshot.requiresPromptFrame(previous: InputSnapshot): Boolean =
+    previous.buttons != buttons || previous.hasContinuousInput() != hasContinuousInput()
 
 internal object Wire {
     fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it.toInt() and 255) }
@@ -114,7 +122,7 @@ class ControllerClient(
 
     fun publish(state: InputSnapshot) {
         val previous = latest.getAndSet(state)
-        if (previous != state && connected.get()) {
+        if (previous != state && connected.get() && state.requiresPromptFrame(previous)) {
             if (!queue.offerLast(state)) {
                 queue.clear()
                 queue.offerLast(state)
@@ -167,8 +175,10 @@ class ControllerClient(
                     var seq = 0L
                     var lastStatus = 0L
                     while (running.get()) {
-                        // Transitions are sent promptly; idle full states are heartbeats.
-                        val state = queue.pollFirst(33, TimeUnit.MILLISECONDS) ?: latest.get()
+                        // Preserve button/active-input transitions, but coalesce continuous movement
+                        // to the newest position so slow acknowledgements cannot build joystick lag.
+                        val waitMillis = if (latest.get().hasContinuousInput()) 16L else 33L
+                        val state = queue.pollFirst(waitMillis, TimeUnit.MILLISECONDS) ?: latest.get()
                         val body = JSONObject().put("type", "state").put("v", VERSION)
                             .put("session", session).put("seq", seq).put("controller", controller.name)
                             .put("buttons", JSONArray(state.buttons.map { it.name }.sorted()))

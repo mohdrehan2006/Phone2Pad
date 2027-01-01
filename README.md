@@ -6,10 +6,10 @@ Phone2Pad turns an Android phone into a Windows PC controller, with responsive P
 
 ## Quick start
 
-1. Open `android-app/` in Android Studio and sync Gradle. Use SDK 37 (minSdk 24). Connect an authorized Android phone and Run.
-2. Install Python 3.10+ with Tkinter on Windows. Open `windows-companion/start.bat` from the normal Windows desktop session.
-3. The launcher starts USB mode if a single authorized USB-debugging phone is attached; otherwise it starts Wi-Fi mode. Select Wi-Fi or USB cable directly in the companion after stopping the receiver. USB uses the cable, not Wi-Fi; Wi-Fi requires both devices on the same trusted private network. The receiver displays an inline QR on TCP port 45820. If necessary, stop the receiver, select the Wi-Fi adapter IPv4 address (see `ipconfig`), restart and click **Show pairing QR**.
-4. In the phone app choose **Pair with PC → Scan QR**, scan the current code, select a controller and Continue. GPS or manual token entry is not required. The Google Play services scanner module may require a one-time download.
+1. If you have the preview ZIP, extract it and install `Phone2Pad-debug.apk` on Android. Android Studio is only needed if you want to build the app from source. For a source build, open `android-app/` in Android Studio, sync with SDK 37 (minSdk 24), and run it on an authorized phone.
+2. Install Python 3.10 or newer with Tkinter on Windows. Run `windows-companion/start.bat` from the Windows desktop for Wi-Fi, or `windows-companion/start-usb.bat` for USB.
+3. For Wi-Fi, connect both devices to the same trusted network. If the PC has several network adapters, stop the receiver, select the IPv4 address shared with the phone's network, restart the receiver and click **Show pairing QR**. For USB, follow the setup below. Stop the receiver before switching transport.
+4. In the phone app choose **Pair with PC → Scan QR**, scan the current code, select a controller and tap **Continue**. The Google Play services scanner module may require a one-time download.
 5. Use **Diagnostics only** first. Confirm a connected player, button state, joystick axes, triggers and neutral release.
 6. For keyboard/mouse testing, release controls, select one connected player, choose **Keyboard + mouse** and explicitly Enable output. Focus a harmless test target. F12, disconnect, stale state or Stop output disarms it.
 
@@ -17,7 +17,7 @@ If the phone cannot reach the PC, check the matching Wi-Fi network, correct IPv4
 
 ### USB cable mode
 
-Connect one authorized USB-debugging phone with Android SDK Platform Tools installed. Run `windows-companion/start-usb.bat` to start a local-only receiver and managed ADB reverse relay on TCP 45820. Wait for USB relay ready, then scan the inline QR. The same authorized phone can reconnect without rotating the QR while the receiver stays open. Close normally to remove the relay. Physical Android-to-PC USB pairing has been verified; repeated cable recovery and sustained gameplay validation remain pending.
+Install Android SDK Platform Tools on the PC, enable USB debugging on the phone, and accept the phone's authorization prompt. Run `windows-companion/start-usb.bat` and wait for **USB relay ready**, then scan the inline QR. The same authorized phone can reconnect without rescanning while the receiver stays open. If the phone requests USB debugging authorization again, accept it and wait for the relay to recover. Close the companion normally to remove the relay.
 
 ## Features
 
@@ -29,7 +29,7 @@ Connect one authorized USB-debugging phone with Android SDK Platform Tools insta
 | Customisation | Layout move/resize/opacity, named profiles, JSON import/export, click-to-bind PC mapping editor and presets |
 | Output | Keyboard/mouse gameplay reported working by user; optional virtual Xbox adapter mock-tested only |
 | Safety | Explicit arming, stale/disconnect/overflow failsafe, F12 |
-| Verification | 35 Windows tests and 12 Android unit tests passed; debug build passed; USB/Wi-Fi pairing verified; face-combo visual check passed; end-to-end combo and long-duration tests pending |
+| Verification | 36 Windows tests and 14 Android JVM tests passed. The APK matches the build checked on Pixel 7a. Wi-Fi and USB pairing, USB reconnect and output disarming have been verified. See the release checklist for remaining hardware tests. |
 
 The PlayStation layout omits the touchpad by the product owner's design request. The editable component design is in [Figma](https://www.figma.com/design/Q3pc2PBCzwlp2KhT8TLEG5/Phone2Pad-Controller-Components?node-id=4-4). The layout is not claimed to be pixel-identical to a reference.
 
@@ -43,13 +43,14 @@ cd ..\windows-companion
 python -m unittest -v
 ```
 
-APK path: `android-app/app/build/outputs/apk/debug/app-debug.apk` (relative to repository root). Run `package-debug.ps1` from the repo root after building to create a local debug package.
+The APK is at `android-app/app/build/outputs/apk/debug/app-debug.apk`. Run `.\package-debug.ps1` from the repository root after building to create the preview ZIP in `release-debug/`. The ZIP includes the APK, Windows companion, two bundled mapping presets and documentation.
 
 ## Documentation
 
 - [Android setup and source map](android-app/README.md)
 - [Windows setup and mapping](windows-companion/README.md)
 - [Project phase status](documentation/project-status.md)
+- [Approved PlayStation and Xbox controller references](documentation/design/controller-references.md)
 - [Release and validation checklist](documentation/testing/release-checklist.md)
 - [End-to-end test plan](documentation/testing/end-to-end.md)
 - [Protocol and security](documentation/protocol-v1.md)

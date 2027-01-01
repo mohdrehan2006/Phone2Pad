@@ -34,6 +34,44 @@ class ControllerStateTest {
         assertEquals(InputSnapshot(), frames.last())
     }
 
+    @Test fun releasingOneTouchPreservesOtherHeldControls() {
+        val input = state()
+        input.setButton(ControllerButton.FACE_LEFT, true)
+        input.setLeftStick(Offset(0.35f, -0.6f))
+        input.setButton(ControllerButton.FACE_BOTTOM, true)
+        input.setRightStick(Offset(-0.4f, 0.5f))
+
+        input.setButton(ControllerButton.FACE_LEFT, false)
+        val stillHeld = input.snapshot()
+        assertEquals(setOf(ControllerButton.FACE_BOTTOM), stillHeld.buttons)
+        assertEquals(0.35f, stillHeld.lx, 0.001f)
+        assertEquals(-0.6f, stillHeld.ly, 0.001f)
+        assertEquals(-0.4f, stillHeld.rx, 0.001f)
+        assertEquals(0.5f, stillHeld.ry, 0.001f)
+
+        input.setButton(ControllerButton.FACE_BOTTOM, false)
+        input.setLeftStick(Offset.Zero)
+        input.setRightStick(Offset.Zero)
+        assertEquals(InputSnapshot(), input.snapshot())
+    }
+
+    @Test fun analogSnapshotsCoalesceWhileButtonAndStickEdgesStayPrompt() {
+        val idle = InputSnapshot()
+        val firstMove = InputSnapshot(lx = 0.3f)
+        val nextMove = InputSnapshot(lx = 0.7f)
+        val released = InputSnapshot()
+
+        assertTrue(firstMove.requiresPromptFrame(idle))
+        assertFalse(nextMove.requiresPromptFrame(firstMove))
+        assertTrue(nextMove.hasContinuousInput())
+        assertTrue(released.requiresPromptFrame(nextMove))
+
+        val pressed = InputSnapshot(buttons = setOf(ControllerButton.FACE_BOTTOM), lx = 0.7f)
+        val buttonReleased = InputSnapshot(lx = 0.7f)
+        assertTrue(pressed.requiresPromptFrame(nextMove))
+        assertTrue(buttonReleased.requiresPromptFrame(pressed))
+    }
+
     @Test fun opposingDPadDirectionsAreNeutral() {
         val input = state()
         input.setDirectionalButtons(setOf(ControllerButton.DPAD_UP, ControllerButton.DPAD_LEFT, ControllerButton.DPAD_RIGHT))

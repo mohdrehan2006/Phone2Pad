@@ -219,6 +219,35 @@ class DashboardTests(unittest.TestCase):
         Dashboard.handle_event(dashboard, Event(2, "stale", "pause"))
         dashboard.disarm.assert_called_once_with()
 
+    def test_disconnect_releases_held_key_and_reconnect_keeps_output_disarmed(self):
+        injector = FakeInjector()
+        backend = KeyboardMouse(Profile(), injector)
+        dashboard = SimpleNamespace(
+            players={}, samples=[], armed_slot=None, backend=None,
+            refresh_slots=Mock(), network_note=Mock(), arm_button=Mock(), output_state=Mock(),
+        )
+        dashboard.disarm = lambda: Dashboard.disarm(dashboard)
+
+        Dashboard.handle_event(dashboard, Event(1, "connected", "127.0.0.1"))
+        dashboard.armed_slot = 1
+        dashboard.backend = backend
+        held = State(buttons=frozenset({"FACE_BOTTOM"}))
+        Dashboard.handle_event(dashboard, Event(1, "state", (held, time.monotonic(), 0, 0)))
+        self.assertEqual(injector.events, [("SPACE", True)])
+
+        Dashboard.handle_event(dashboard, Event(1, "disconnected"))
+        self.assertNotIn(1, dashboard.players)
+        self.assertEqual(backend.held, set())
+        self.assertEqual(injector.events, [("SPACE", True), ("SPACE", False)])
+
+        Dashboard.handle_event(dashboard, Event(1, "connected", "127.0.0.1"))
+        self.assertEqual(dashboard.players[1].state, State())
+        Dashboard.handle_event(dashboard, Event(1, "state", (held, time.monotonic(), 0, 0)))
+        self.assertEqual(dashboard.players[1].state, held)
+        self.assertIsNone(dashboard.armed_slot)
+        self.assertIsNone(dashboard.backend)
+        self.assertEqual(injector.events, [("SPACE", True), ("SPACE", False)])
+
 
 class FakeInjector:
     def __init__(self):

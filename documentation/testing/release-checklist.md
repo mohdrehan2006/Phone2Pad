@@ -1,5 +1,36 @@
 # Release and validation checklist
 
+## Current development baseline (2027-01-01)
+
+- [x] Latest `main` audited at `c24ab3068eb53ac95e06aae05b1935ebd2f96db8`; no changes were made to PR #11 or #12.
+- [x] Android debug build and all 14 JVM tests passed. The APK hash matched the installed build on the Pixel 7a. All 36 Windows companion tests passed.
+- [x] Built the Android instrumentation APK and ran its package identity smoke test on the Pixel 7a on 2027-01-02. One test passed.
+- [x] Built and extracted the preview ZIP on the development laptop. Verified archive integrity, APK hash, both Windows launchers, the two bundled presets and Tk dashboard startup for both transport selections.
+- [x] Latest remote UI and joystick responsiveness work, including PlayStation shoulder/face spacing and Xbox Guide settings toggle, is on PR #13 at `7396f51`; the responsiveness APK was installed on the authorized Pixel 7a.
+- [x] Inspected PlayStation and Xbox in landscape on the Pixel 7a: system bars hidden, no visible control collisions, PlayStation gear and Xbox Guide long-press both opened and closed settings.
+- [x] Reduced analog lag risk in code: stick cap snaps to the held pointer and springs only on release; continuous network snapshots coalesce at a 16 ms active cadence while button edges are preserved. Build and 14/14 JVM tests pass.
+- [x] Installed and launched the responsiveness build on the Pixel 7a.
+- [x] User reports the joystick feels better after the update; this is a subjective hands-on result, not a measured latency benchmark.
+- [x] Added a state regression test: releasing one concurrently held face button preserves the other button and both active stick axes.
+- [ ] Compare physical joystick tracking and RTT on the Pixel over both transports; no physical latency result is claimed yet.
+- [x] Wi-Fi receiver bound to `192.168.1.10:45820`; explicit Wi-Fi launch logged an authenticated Player 1 session. No firewall changes were needed. The normal `start.bat` launcher now starts Wi-Fi explicitly; `start-usb.bat` remains USB-only.
+- [x] Repeated Wi-Fi QR session authenticated Player 1 at 21:32:26.
+- [x] Completed one five-minute foreground Wi-Fi TCP soak: Player 1 authenticated at 22:02:09 and all 11 checks stayed established from PC `192.168.1.10` to Pixel `192.168.1.6`, with no disconnect or re-authentication. Windows currently labels the network Public; no Public-profile inbound rule was added.
+- [x] User confirmed the Windows dashboard responded to stick/button movement over the foreground Wi-Fi session.
+- [x] User confirmed a face button and both sticks appeared together in the Windows dashboard over Wi-Fi, and each cleared correctly when released.
+- [x] Two USB cable reconnect cycles recovered: the first restored ADB, reverse mapping and Player 1; the second required accepting Android’s USB-debugging prompt, then restored the mapping and session.
+- [x] Completed one five-minute USB foreground soak: all 11 checks kept the Pixel on ADB, the reverse mapping active, and Player 1 established.
+- [x] User confirmed the Windows dashboard tracked USB button/stick movement and cleared each after release.
+- [x] User confirmed all eight D-pad directions and both L2/R2 trigger inputs appeared in the dashboard over USB.
+- [x] On the Pixel 7a over USB, an ADB touch held Xbox A while the app was sent to the background. The receiver logged Player 1 disconnecting and authenticated again when the app returned to the foreground. The button appeared neutral on return.
+- [x] Repeated physical USB cable removal and reconnection on the Pixel 7a. The companion logged Player 1 disconnecting and automatically authenticating again. The user confirmed the dashboard cleared a held button when the cable was removed.
+- [x] With keyboard output armed, the Windows companion logged output disarming after a physical USB disconnect. Player 1 authenticated again without another arm event.
+- [x] Windows regression test confirms that disconnect releases a held keyboard mapping through a mock injector and that fresh input after reconnect leaves output disabled. The Windows suite passed 36 tests.
+- [x] Physical USB keyboard smoke test on Pixel 7a: with keyboard output armed, Xbox A produced two spaces in a blank Notepad tab. On cable removal, the companion disarmed and recovered the session without rearming. After reconnect, Windows reported Space up and the tab stayed at two spaces.
+- [ ] Repeat cable recovery/soaks and test more control combinations. Backgrounding closes the controller socket on `ON_STOP` by design.
+- [x] Verified one physical face-button plus dual-stick multi-touch session over Wi-Fi; controls cleared when released.
+- [ ] Repeat multi-touch on both controller layouts and additional input combinations; verify USB input delivery and repeat the cable-recovery/soak checks before native gamepad integration.
+
 ## Verified in this development revision (2026-12-27)
 
 - [x] Android debug build successful in Android Studio; installed and launched on Realme P1 (RMX3870).
@@ -48,13 +79,25 @@
 - [ ] Verify display stays awake for a sustained trial, both layouts on physical screen, all rapid taps and two-button combinations through the receiver, and actual game response.
 - [ ] Test the visual editor and presets in a normal Windows desktop session.
 
+## Updated 4K controller references (2026-12-31)
+
+- [x] Added the owner-provided PlayStation and Xbox 4K references to `documentation/design/references/`; implementation remains component-based Compose.
+- [x] Repositioned PlayStation L2/R2 above L1/R1 and aligned the large controls and compact utility row to the updated reference; moved Xbox LT/RT above LB/RB.
+- [x] Android debug build and 12/12 Android unit tests passed after the layout change.
+- [x] Windows companion suite passed 35/35 on Python 3.14.11; the companion requires Python 3.10+ with Tk.
+- [x] Built the debug bundle with the APK and complete Windows companion source.
+- [x] Install the 4K layout build on the Pixel 7a and inspect both layouts in landscape. Immersive system bars are hidden; the added toolbar no longer covers the controller.
+- [x] Verify PlayStation gear and Xbox Guide long-press toggle settings; edit-layout remains accessible from the panel.
+- [x] Reinstall the newest cosmetic pass (filled D-pad arrowheads, hidden idle combo markers, brighter PS logo), fix the PlayStation Triangle/R1 collision, and inspect both layouts on the Pixel 7a.
+- [ ] Verify remaining input combinations and game output with the updated APK and companion; preserve the pending USB recovery and repeated-session checks above.
+
 ## Priority 1 — physical connection and controls
 
 - [x] Real Android app authenticated twice over Wi-Fi after normal Windows desktop launch and a user-approved scoped Private-network firewall rule. First session disconnected; subsequent session authenticated; receiver then stopped. Long-duration Wi-Fi stability and individual controller inputs remain pending.
 - [x] Wi-Fi troubleshooting: confirmed phone/PC same subnet and local receiver bind; user-approved Private inbound TCP 45820 rule verified. Managed terminal listener did not receive Wi-Fi TCP; normal desktop launch succeeded. Never disable firewall or expose public networks.
 - [x] Actual updated Android app USB QR pairing and heartbeat verified on Realme P1; test client cleanup verified.
 - [x] Receiver stop observed in local log; Phone2Pad ADB reverse mapping removed.
-- [ ] Confirm physical cable disconnect/reconnect while the companion remains open.
+- [x] Confirmed physical cable disconnect/reconnect while the companion remained open.
 - [ ] Test QR cancellation, unrelated QR, expired QR after receiver restart and re-pair; verify no manual token entry and no credential persistence.
 - [ ] Verify PS/Xbox arrows and default spacing at target resolutions; Edit → Reset if an old saved custom layout overlaps.
 - [ ] Confirm each button, hold/release, all eight D-pad directions, both sticks, triggers and simultaneous multi-touch; no stuck state after finger lift, background, lock or rotation.
@@ -71,7 +114,7 @@
 
 ## Priority 3 — release readiness
 
-- [ ] Run Gradle test task and Android instrumentation tests in standard CI/dev environment.
+- [x] Ran the Android Gradle JVM tests and the available instrumentation smoke test in the development environment.
 - [ ] Validate fresh Windows setup with Python/Tk and Android scan module; test debug ZIP install instructions.
 - [ ] Review threat model, optional encrypted transport, third-party dependencies/artwork licensing and project license.
 - [ ] Maintainer acceptance review and versioned release after hardware validation; source integration is not a production release.

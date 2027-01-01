@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-The Android PlayStation screen uses independent Jetpack Compose controls. The latest layout follows the updated controller panel reference supplied by the product owner and omits the touchpad by request.
+The Android PlayStation screen uses independent Jetpack Compose controls. The current product-owner reference is the 4K design in [controller references](controller-references.md); it omits the touchpad by request. The UI has been repositioned to match that updated reference while retaining separate hit targets and genuine input handling.
 
 The middle utility row is compact. The D-pad, face-button cluster, and analog sticks keep larger proportions and independent touch boundaries. All positions are calculated from the live landscape bounds.
 
@@ -12,11 +12,11 @@ The analog stick bezel uses a subdued metallic rim and a brighter cyan lower arc
 
 The interface uses normalized positions within the available controller area:
 
-- L1/R1: upper corners; L2/R2: lower corners.
-- D-pad center: 13.5% of width, 41.5% of height.
-- Left/right stick centers: 31.5%/68.5% of width, 68% of height.
-- Face cluster center: 86% of width, 44% of height.
-- Center utility control centers: 37.5%, 43.5%, 50%, 56.5%, and 62.5% of width.
+- L2/R2: upper outer corners; L1/R1: directly below them.
+- D-pad center: 17% of width, 50% of height.
+- Left/right stick centers: 32%/69% of width, 69% of height.
+- Face cluster center: 86.5% of width, 48.5% of height.
+- Center utility control centers: 34%, 42.5%, 50%, 57.5%, and 66% of width, all at 44.5% of height.
 - Face-button diameter: 12% of the shorter screen side, clamped to 36–64 dp.
 - D-pad diameter: 36% of the shorter side (capped at 19% of width); analog-stick diameter: 33%.
 
@@ -34,9 +34,9 @@ Input events stream to the Windows receiver when paired. Offline mode stays loca
 
 The editable design is in [Phone2Pad Controller Components](https://www.figma.com/design/Q3pc2PBCzwlp2KhT8TLEG5/Phone2Pad-Controller-Components?node-id=4-4). The `Components` page contains reusable vector control sources, individual icon image layers, color variables, and idle/pressed button variants. The `PlayStation Controller` page composes the visible screen from component instances.
 
-## Remaining validation
+## Validation status
 
-- Visual layout was installed and inspected on the connected Pixel 7a in landscape; system bars were hidden.
-- Build and existing local unit tests pass.
-- Simultaneous multi-finger behavior still needs hands-on device verification.
-- Windows input, networking, and actual gameplay are outside this milestone.
+- The updated controller positions, immersive system bars, and toolbar-free gameplay screen were installed and inspected on the Pixel 7a in landscape for both PS and Xbox.
+- The PlayStation center gear and Xbox Guide long-press opened settings; layout editing is available from the settings panel.
+- The newest cosmetic pass (filled D-pad arrows, hidden idle combo markers, brighter PS mark) has passed the Android build and unit tests but still needs its own reinstall and visual check.
+- Full simultaneous multi-touch, Windows input, networking, and gameplay remain hardware validation items.
