@@ -29,7 +29,7 @@
 - [x] Physical USB keyboard smoke test on Pixel 7a: with keyboard output armed, Xbox A produced two spaces in a blank Notepad tab. On cable removal, the companion disarmed and recovered the session without rearming. After reconnect, Windows reported Space up and the tab stayed at two spaces.
 - [x] User confirmed that pressing F12 while keyboard output was enabled changed the companion to Output disabled on the connected Pixel and Windows setup.
 - [x] Windows XInput recognized the virtual Xbox controller using the existing ViGEmBus driver and vgamepad 0.2.0. A, left stick and right trigger registered and returned to neutral in a local smoke test.
-- [x] User confirmed movement and attacks worked in Dragon Ball FighterZ using virtual Xbox over Wi-Fi.
+- [x] User confirmed movement and attacks worked, and that both Phone2Pad PlayStation and Xbox layouts worked in Dragon Ball FighterZ on Steam using virtual Xbox over Wi-Fi.
 - [x] Wi-Fi recovery on Pixel 7a: user reported automatic reconnection after switching Wi-Fi off and back on. The companion logged a timeout and Player 1 authentication again; the resulting TCP connection was established over Wi-Fi.
 - [ ] Repeat cable recovery/soaks and test more control combinations. Backgrounding closes the controller socket on `ON_STOP` by design.
 - [x] Verified one physical face-button plus dual-stick multi-touch session over Wi-Fi; controls cleared when released.
