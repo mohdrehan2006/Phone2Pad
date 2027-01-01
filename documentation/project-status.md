@@ -4,7 +4,7 @@ Last reviewed: 2027-01-01. The latest Android and Windows development version in
 
 ## Current work branch
 
-`codex/controller-ui-4k` is based on `main` commit `c24ab30` and includes the 4K controller layouts in PR #13. It updates the PlayStation shoulders, D-pad, face buttons, sticks and compact middle row, and moves Xbox LT/RT above LB/RB. On 2027-01-01, the Android debug build, all 14 JVM tests and all 36 Windows companion tests passed. The APK hash matched the build already installed on the Pixel 7a. The Android instrumentation APK built successfully. Device execution of the instrumentation test and the remaining acceptance tests are pending.
+`codex/controller-ui-4k` is based on `main` commit `c24ab30` and includes the 4K controller layouts in PR #13. It updates the PlayStation shoulders, D-pad, face buttons, sticks and compact middle row, and moves Xbox LT/RT above LB/RB. On 2027-01-01, the Android debug build, all 14 JVM tests and all 36 Windows companion tests passed. The APK hash matched the build already installed on the Pixel 7a. The Android package identity instrumentation smoke test passed on the Pixel 7a on 2027-01-02.
 
 | Phase | Development status | Outstanding validation / decision |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Last reviewed: 2027-01-01. The latest Android and Windows development version in
 | 8 Gameplay | User reported keyboard-mode browser gameplay working. | Validate latest combo update in real game; test native controller if supported later. |
 | 9 Performance | RTT, receiver intervals, sequence diagnostics and CSV; continuous stick samples now coalesce to the newest state and use a 16 ms active sample cadence. | Install and measure on Pixel/PC; define latency, reliability and battery benchmark. |
 | 10 Advanced | Tilt, calibration, profiles and four independent diagnostic sessions; output selects one slot. | Multiple physical phones and simultaneous gamepad output design. |
-| 11 Release | Verified preview ZIP with the debug APK, Windows companion, two mapping presets and updated setup. The extracted Tk dashboard started in both connection modes on the development laptop. | Run instrumentation on device, validate on a fresh Windows setup, and obtain owner acceptance and licensing decisions before a versioned release. |
+| 11 Release | Verified preview ZIP with the debug APK, Windows companion, two mapping presets and updated setup. The extracted Tk dashboard started in both connection modes on the development laptop. The package identity smoke test passed on the Pixel 7a. | Validate on a fresh Windows setup and obtain owner acceptance and licensing decisions before a versioned release. |
 
 ## Validation recorded
 

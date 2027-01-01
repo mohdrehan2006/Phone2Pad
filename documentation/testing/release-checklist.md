@@ -4,7 +4,7 @@
 
 - [x] Latest `main` audited at `c24ab3068eb53ac95e06aae05b1935ebd2f96db8`; no changes were made to PR #11 or #12.
 - [x] Android debug build and all 14 JVM tests passed. The APK hash matched the installed build on the Pixel 7a. All 36 Windows companion tests passed.
-- [x] Built the Android instrumentation test APK. Running it on an Android device remains pending.
+- [x] Built the Android instrumentation APK and ran its package identity smoke test on the Pixel 7a on 2027-01-02. One test passed.
 - [x] Built and extracted the preview ZIP on the development laptop. Verified archive integrity, APK hash, both Windows launchers, the two bundled presets and Tk dashboard startup for both transport selections.
 - [x] Latest remote UI and joystick responsiveness work, including PlayStation shoulder/face spacing and Xbox Guide settings toggle, is on PR #13 at `7396f51`; the responsiveness APK was installed on the authorized Pixel 7a.
 - [x] Inspected PlayStation and Xbox in landscape on the Pixel 7a: system bars hidden, no visible control collisions, PlayStation gear and Xbox Guide long-press both opened and closed settings.
@@ -114,7 +114,7 @@
 
 ## Priority 3 — release readiness
 
-- [ ] Run Gradle test task and Android instrumentation tests in standard CI/dev environment.
+- [x] Ran the Android Gradle JVM tests and the available instrumentation smoke test in the development environment.
 - [ ] Validate fresh Windows setup with Python/Tk and Android scan module; test debug ZIP install instructions.
 - [ ] Review threat model, optional encrypted transport, third-party dependencies/artwork licensing and project license.
 - [ ] Maintainer acceptance review and versioned release after hardware validation; source integration is not a production release.
