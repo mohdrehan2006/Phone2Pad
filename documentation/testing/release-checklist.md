@@ -16,7 +16,8 @@
 - [x] Completed one five-minute foreground Wi-Fi TCP soak: Player 1 authenticated at 22:02:09 and all 11 checks stayed established from PC `192.168.1.10` to Pixel `192.168.1.6`, with no disconnect or re-authentication. Windows currently labels the network Public; no Public-profile inbound rule was added.
 - [x] User confirmed the Windows dashboard responded to stick/button movement over the foreground Wi-Fi session.
 - [x] User confirmed a face button and both sticks appeared together in the Windows dashboard over Wi-Fi, and each cleared correctly when released.
-- [ ] Repeat other multi-touch combinations and the soak; verify USB cable recovery. ADB currently reports no USB device attached. Backgrounding closes the controller socket on `ON_STOP` by design.
+- [x] Current USB check: Pixel 7a is attached to ADB, `tcp:45820` reverse mapping is active, and Player 1 authenticated through the USB relay.
+- [ ] Repeat other multi-touch combinations and the soak; unplug/reconnect the USB cable to verify relay recovery. Backgrounding closes the controller socket on `ON_STOP` by design.
 - [x] Verified one physical face-button plus dual-stick multi-touch session over Wi-Fi; controls cleared when released.
 - [ ] Repeat multi-touch on both controller layouts and additional input combinations; continue USB cable recovery and sustained Wi-Fi/USB checks before native gamepad integration.
 
