@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -274,18 +275,15 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
 
             if (editor.editing) {
                 LayoutEditorBar(editor, input, Modifier.align(Alignment.TopCenter).background(Color(0xE0101827)))
-            } else Row(modifier = Modifier.align(Alignment.TopCenter), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("BACK", color = LabelWhite, fontSize = 10.sp) }
-                Text(connectionStatus, color = LabelWhite, fontSize = 10.sp)
-                TextButton(onClick = { showSettings = !showSettings }) { Text("SETTINGS", color = LabelWhite, fontSize = 10.sp) }
-                TextButton(onClick = { showSettings = false; editor.toggle(input) }) { Text("EDIT", color = LabelWhite, fontSize = 10.sp) }
             }
             if (showSettings && !editor.editing) {
                 ControllerSettingsPanel(
                     input = input,
                     motionAvailable = motionAvailable,
                     calibrateMotion = calibrateMotion,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 44.dp)
+                    connectionStatus = connectionStatus,
+                    onEditLayout = { showSettings = false; editor.toggle(input) },
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 112.dp)
                 )
             }
         }
@@ -318,8 +316,8 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
         val shortSide = minOf(controllerWidth, controllerHeight)
         val faceClusterSize = minOf(shortSide * 0.46f, controllerWidth * 0.25f)
         val faceCenterX = controllerWidth * 0.84f
-        val faceCenterY = controllerHeight * 0.43f
-        val stickDiameter = shortSide * 0.30f
+        val faceCenterY = controllerHeight * 0.47f
+        val stickDiameter = shortSide * 0.24f
         val dpadDiameter = minOf(shortSide * 0.34f, controllerWidth * 0.18f)
         val guideDiameter = shortSide * 0.145f
         val smallDiameter = shortSide * 0.09f
@@ -333,9 +331,9 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
                 x = 0.073f,
-                y = 0.14f,
+                y = 0.13f,
                 width = 0.17f,
-                height = 0.14f,
+                height = 0.10f,
                 pressed = input.pressedButtons[ControllerButton.LEFT_SHOULDER] == true,
                 onPressed = { input.setButton(ControllerButton.LEFT_SHOULDER, it) },
                 accent = Color(0xFFB4D1D7)
@@ -346,9 +344,9 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
                 x = 0.757f,
-                y = 0.14f,
+                y = 0.13f,
                 width = 0.17f,
-                height = 0.14f,
+                height = 0.10f,
                 pressed = input.pressedButtons[ControllerButton.RIGHT_SHOULDER] == true,
                 onPressed = { input.setButton(ControllerButton.RIGHT_SHOULDER, it) },
                 accent = Color(0xFFB4D1D7)
@@ -365,12 +363,16 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 onPressed = { input.setButton(ControllerButton.GUIDE, it) },
                 fontSize = 37.sp,
                 metallicRing = true,
-                brandMark = "xbox"
+                brandMark = "xbox",
+                onLongPress = {
+                    input.setButton(ControllerButton.GUIDE, false)
+                    showSettings = true
+                }
             )
 
             AnalogStick(
                 input = input,
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.255f, controllerHeight * 0.37f, stickDiameter, "L3"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.255f, controllerHeight * 0.40f, stickDiameter, "L3"),
                 label = "L3",
                 value = input.leftStickValue,
                 pressed = input.pressedButtons[ControllerButton.L3] == true,
@@ -381,7 +383,7 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
             )
 
             DPadControl(
-                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.385f, controllerHeight * 0.67f, dpadDiameter, "DPAD"),
+                modifier = Modifier.centeredAt(controllerWidth, controllerHeight, controllerWidth * 0.385f, controllerHeight * 0.69f, dpadDiameter, "DPAD"),
                 input = input,
                 accent = XboxGreen
             )
@@ -464,18 +466,15 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
 
             if (editor.editing) {
                 LayoutEditorBar(editor, input, Modifier.align(Alignment.TopCenter).background(Color(0xE0101827)))
-            } else Row(modifier = Modifier.align(Alignment.TopCenter), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("BACK", color = LabelWhite, fontSize = 10.sp) }
-                Text(connectionStatus, color = LabelWhite, fontSize = 10.sp)
-                TextButton(onClick = { showSettings = !showSettings }) { Text("SETTINGS", color = LabelWhite, fontSize = 10.sp) }
-                TextButton(onClick = { showSettings = false; editor.toggle(input) }) { Text("EDIT", color = LabelWhite, fontSize = 10.sp) }
             }
             if (showSettings && !editor.editing) {
                 ControllerSettingsPanel(
                     input = input,
                     motionAvailable = motionAvailable,
                     calibrateMotion = calibrateMotion,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 44.dp)
+                    connectionStatus = connectionStatus,
+                    onEditLayout = { showSettings = false; editor.toggle(input) },
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 112.dp)
                 )
             }
         }
@@ -811,10 +810,9 @@ private fun DPadControl(
                 moveTo((base + tangent * (side * 0.18f)).x, (base + tangent * (side * 0.18f)).y)
                 lineTo(tip.x, tip.y)
                 lineTo((base - tangent * (side * 0.18f)).x, (base - tangent * (side * 0.18f)).y)
+                close()
             }
-            drawPath(arrow, if (active) Color.White else LabelWhite,
-                style = Stroke(width = (side * 0.075f).coerceAtLeast(1f), cap = StrokeCap.Round,
-                    join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            drawPath(arrow, if (active) Color.White else LabelWhite)
         }
         segment(ControllerButton.DPAD_UP, Offset(0f, -1f))
         segment(ControllerButton.DPAD_DOWN, Offset(0f, 1f))
@@ -882,14 +880,15 @@ private fun FaceCluster(modifier: Modifier, input: ControllerInputState, control
             val corner = axes[index] + axes[next]
             val combo = unit * FaceGeometry.COMBO_FRACTION
             val active = input.pressedButtons[buttons[index]] == true && input.pressedButtons[buttons[next]] == true
-            Box(modifier = Modifier.offset(centerX + unit*FaceGeometry.COMBO_DISTANCE*corner.x-combo/2f,
-                centerY + unit*FaceGeometry.COMBO_DISTANCE*corner.y-combo/2f).size(combo)
-                .clip(CircleShape).background(if (active) accent else Color(0xFF172538))
-                .border(1.dp, if (active) Color.White else accent.copy(alpha=.65f), CircleShape)
-                .semantics { contentDescription = "${labels[index]} and ${labels[next]} combo" },
-                contentAlignment = Alignment.Center) {
-                Text("+", color = if (active) Color.Black else LabelWhite, fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp)
+            if (active) {
+                Box(modifier = Modifier.offset(centerX + unit*FaceGeometry.COMBO_DISTANCE*corner.x-combo/2f,
+                    centerY + unit*FaceGeometry.COMBO_DISTANCE*corner.y-combo/2f).size(combo)
+                    .clip(CircleShape).background(accent)
+                    .border(1.dp, Color.White, CircleShape)
+                    .semantics { contentDescription = "${labels[index]} and ${labels[next]} combo active" },
+                    contentAlignment = Alignment.Center) {
+                    Text("+", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                }
             }
         }
         for (index in 0..3) {
@@ -964,10 +963,12 @@ private fun TactileSurface(
     iconAsset: Int? = null,
     iconSize: Dp = 23.dp,
     surfaceAsset: Int? = null,
-    ringAccent: Color = accent
+    ringAccent: Color = accent,
+    onLongPress: (() -> Unit)? = null
 ) {
     val pressFeedback by rememberUpdatedState(rememberInputFeedback(input))
     val pressCallback by rememberUpdatedState(onPressed)
+    val longPressCallback by rememberUpdatedState(onLongPress)
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.93f else 1f,
         animationSpec = spring(dampingRatio = 0.58f, stiffness = 720f),
@@ -993,11 +994,20 @@ private fun TactileSurface(
                         val down = awaitFirstDown()
                         down.consume()
                         activePointers += down.id
+                        var longPressHandled = false
                         pressCallback(true)
                         pressFeedback()
                         while (activePointers.isNotEmpty()) {
                             val event = awaitPointerEvent()
                             event.changes.forEach { change ->
+                                val movement = hypot(change.position.x - down.position.x, change.position.y - down.position.y)
+                                val heldMillis = change.uptimeMillis - down.uptimeMillis
+                                if (change.id == down.id && !longPressHandled &&
+                                    heldMillis >= viewConfiguration.longPressTimeoutMillis && movement <= viewConfiguration.touchSlop
+                                ) {
+                                    longPressHandled = true
+                                    longPressCallback?.invoke()
+                                }
                                 if (change.isConsumed || !change.pressed) {
                                     if (activePointers.remove(change.id) && !change.isConsumed) change.consume()
                                 } else if (change.id in activePointers || !change.previousPressed) {
@@ -1097,7 +1107,8 @@ private fun TactileSurface(
                 painter = painterResource(if (brandMark == "xbox") R.drawable.xbox_mark else R.drawable.playstation_mark),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(10.dp)
+                modifier = Modifier.fillMaxSize().padding(10.dp),
+                colorFilter = if (brandMark == "playstation") ColorFilter.tint(Color(0xFFE3ECFF)) else null
             )
         } else if (surfaceAsset == null && iconAsset != null && subLabel != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -1173,7 +1184,14 @@ private fun SettingsControl(
 }
 
 @Composable
-private fun ControllerSettingsPanel(input: ControllerInputState, motionAvailable: Boolean, calibrateMotion: () -> Unit, modifier: Modifier = Modifier) {
+private fun ControllerSettingsPanel(
+    input: ControllerInputState,
+    motionAvailable: Boolean,
+    calibrateMotion: () -> Unit,
+    connectionStatus: String,
+    onEditLayout: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(18.dp),
@@ -1186,6 +1204,8 @@ private fun ControllerSettingsPanel(input: ControllerInputState, motionAvailable
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Text(connectionStatus, color = LabelWhite, fontSize = 11.sp)
+            TextButton(onClick = onEditLayout) { Text("EDIT LAYOUT", color = NeonBlue) }
             TextButton(onClick = { input.updateHapticsEnabled(!input.hapticsEnabled) }) {
                 Text("HAPTICS ${if (input.hapticsEnabled) "ON" else "OFF"}", color = if (input.hapticsEnabled) NeonBlue else LabelWhite)
             }

@@ -17,3 +17,7 @@ Key layout: LT above LB at the upper left; RT above RB at the upper right; Xbox 
 ## Implementation rule
 
 Use these images as visual references. Implement the UI as independently interactive Compose controls and layered drawing. Do not use either whole-screen image as the controller UI. Preserve their proportions, spacing, and visual direction while keeping touch areas functional and accessible. Record any intentional adaptation in the controller design notes and validate it on device.
+
+## On-screen controls
+
+The controller screens hide the app toolbar during play so it does not cover the references. Android Back exits the controller screen. The PlayStation center gear opens settings; holding the Xbox Guide button opens the same settings panel. Both screens retain the layout editor through **Edit layout** in settings.

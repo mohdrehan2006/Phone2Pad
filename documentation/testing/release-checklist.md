@@ -55,7 +55,9 @@
 - [x] Android debug build and 12/12 Android unit tests passed after the layout change.
 - [x] Windows companion suite passed 35/35 on Python 3.14.11; the companion requires Python 3.10+ with Tk.
 - [x] Built the debug bundle with the APK and complete Windows companion source.
-- [ ] Install this exact build on the Pixel and inspect both layouts in landscape at the target display size. No phone was attached during this build.
+- [x] Install the 4K layout build on the Pixel 7a and inspect both layouts in landscape. Immersive system bars are hidden; the added toolbar no longer covers the controller.
+- [x] Verify PlayStation gear opens settings and Xbox Guide long-press opens settings; edit-layout remains accessible from the panel.
+- [ ] Reinstall the newest cosmetic pass (filled D-pad arrowheads, hidden idle combo markers, brighter PS logo) and inspect both layouts.
 - [ ] Verify the connected controls and Windows desktop dashboard with the updated APK and companion; preserve the pending multi-touch, Wi-Fi/USB recovery and game-output checks above.
 
 ## Priority 1 — physical connection and controls

@@ -36,6 +36,7 @@ The editable design is in [Phone2Pad Controller Components](https://www.figma.co
 
 ## Validation status
 
-- The previous PlayStation layout was installed and inspected on a Pixel 7a in landscape; system bars were hidden. That does not verify this updated layout.
-- The updated coordinates require a fresh install and visual inspection on a physical Android device.
-- Simultaneous multi-finger behavior, Windows input, networking, and gameplay remain hardware validation items.
+- The updated controller positions, immersive system bars, and toolbar-free gameplay screen were installed and inspected on the Pixel 7a in landscape for both PS and Xbox.
+- The PlayStation center gear and Xbox Guide long-press opened settings; layout editing is available from the settings panel.
+- The newest cosmetic pass (filled D-pad arrows, hidden idle combo markers, brighter PS mark) has passed the Android build and unit tests but still needs its own reinstall and visual check.
+- Full simultaneous multi-touch, Windows input, networking, and gameplay remain hardware validation items.

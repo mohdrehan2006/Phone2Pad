@@ -4,7 +4,7 @@ Last reviewed: 2026-12-31. The latest Android and Windows development version in
 
 ## Current work branch
 
-`codex/controller-ui-4k` is based on the latest `main` commit `c24ab30`. It updates the PlayStation screen to the current 4K reference (L2/R2 above L1/R1, revised D-pad, face cluster, stick and compact middle-row positions) and moves Xbox LT/RT above LB/RB. The shared reference images are kept in `documentation/design/references/`. Android debug build passed with 12/12 unit tests, the Windows companion suite passed 35/35 on Python 3.14.11, and the debug ZIP was created. No Android device is currently attached, so this revision has not been installed or visually inspected on the Pixel.
+`codex/controller-ui-4k` is based on the latest `main` commit `c24ab30`. It updates the PlayStation screen to the current 4K reference (L2/R2 above L1/R1, revised D-pad, face cluster, stick and compact middle-row positions) and moves Xbox LT/RT above LB/RB. It removes extra toolbar chrome during play while preserving settings and layout editing. The shared reference images are kept in `documentation/design/references/`. Android debug build passed with 12/12 unit tests, the Windows companion suite passed 35/35 on Python 3.14.11, and the Pixel 7a was upgraded and visually checked in landscape for both controller screens and settings access. A final cosmetic pass (filled D-pad arrows, hidden idle combo markers, brighter PS mark) is built and tested but awaits a reinstall/visual check. Full simultaneous multi-touch, pairing, and gameplay tests remain pending.
 
 | Phase | Development status | Outstanding validation / decision |
 | --- | --- | --- |
