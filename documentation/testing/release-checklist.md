@@ -30,6 +30,7 @@
 - [x] User confirmed that pressing F12 while keyboard output was enabled changed the companion to Output disabled on the connected Pixel and Windows setup.
 - [x] Windows XInput recognized the virtual Xbox controller using the existing ViGEmBus driver and vgamepad 0.2.0. A, left stick and right trigger registered and returned to neutral in a local smoke test.
 - [x] User confirmed movement and attacks worked, and that both Phone2Pad PlayStation and Xbox layouts worked in Dragon Ball FighterZ on Steam using virtual Xbox over Wi-Fi.
+- [x] User confirmed movement and action buttons worked in their God of War III setup using virtual Xbox over Wi-Fi. During the monitored session the companion recorded two peer disconnects followed by reauthentication and output re-enabling; the cause of the interruptions was not established.
 - [x] Wi-Fi recovery on Pixel 7a: user reported automatic reconnection after switching Wi-Fi off and back on. The companion logged a timeout and Player 1 authentication again; the resulting TCP connection was established over Wi-Fi.
 - [ ] Repeat cable recovery/soaks and test more control combinations. Backgrounding closes the controller socket on `ON_STOP` by design.
 - [x] Verified one physical face-button plus dual-stick multi-touch session over Wi-Fi; controls cleared when released.
