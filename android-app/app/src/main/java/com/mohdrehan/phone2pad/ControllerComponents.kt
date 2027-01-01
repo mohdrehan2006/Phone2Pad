@@ -132,7 +132,7 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
         val shortSide = minOf(controllerWidth, controllerHeight)
         val faceClusterSize = minOf(shortSide * 0.46f, controllerWidth * 0.25f)
         val faceCenterX = controllerWidth * 0.865f
-        val faceCenterY = controllerHeight * 0.485f
+        val faceCenterY = controllerHeight * 0.49f
         val stickDiameter = shortSide * 0.33f
         val dpadDiameter = minOf(shortSide * 0.36f, controllerWidth * 0.19f)
         val smallControlDiameter = maxOf(38.dp, shortSide * 0.085f)
@@ -152,9 +152,9 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
                 x = 0.065f,
-                y = 0.168f,
+                y = 0.14f,
                 width = 0.19f,
-                height = 0.13f,
+                height = 0.11f,
                 pressed = input.pressedButtons[ControllerButton.LEFT_SHOULDER] == true,
                 onPressed = { input.setButton(ControllerButton.LEFT_SHOULDER, it) }
             )
@@ -164,9 +164,9 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
                 x = 0.745f,
-                y = 0.168f,
+                y = 0.14f,
                 width = 0.19f,
-                height = 0.13f,
+                height = 0.11f,
                 pressed = input.pressedButtons[ControllerButton.RIGHT_SHOULDER] == true,
                 onPressed = { input.setButton(ControllerButton.RIGHT_SHOULDER, it) }
             )
@@ -177,9 +177,9 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
                 x = 0.085f,
-                y = 0.035f,
+                y = 0.02f,
                 width = 0.185f,
-                height = 0.12f,
+                height = 0.11f,
                 value = input.leftTriggerValue,
                 onValue = input::setLeftTrigger
             )
@@ -189,9 +189,9 @@ fun PlayStationControllerScreen(connection: ConnectionConfig?, onBack: () -> Uni
                 controllerWidth = controllerWidth,
                 controllerHeight = controllerHeight,
                 x = 0.73f,
-                y = 0.035f,
+                y = 0.02f,
                 width = 0.185f,
-                height = 0.12f,
+                height = 0.11f,
                 value = input.rightTriggerValue,
                 onValue = input::setRightTrigger
             )
