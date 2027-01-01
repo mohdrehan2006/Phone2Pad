@@ -26,7 +26,7 @@
 - [x] Repeated physical USB cable removal and reconnection on the Pixel 7a. The companion logged Player 1 disconnecting and automatically authenticating again. The user confirmed the dashboard cleared a held button when the cable was removed.
 - [x] With keyboard output armed, the Windows companion logged output disarming after a physical USB disconnect. Player 1 authenticated again without another arm event.
 - [x] Windows regression test confirms that disconnect releases a held keyboard mapping through a mock injector and that fresh input after reconnect leaves output disabled. The Windows suite passed 36 tests.
-- [ ] Confirm that a physical cable unplug during a held control releases a real Windows key and keeps output disarmed after reconnect.
+- [x] Physical USB keyboard smoke test on Pixel 7a: with keyboard output armed, Xbox A produced two spaces in a blank Notepad tab. On cable removal, the companion disarmed and recovered the session without rearming. After reconnect, Windows reported Space up and the tab stayed at two spaces.
 - [ ] Repeat cable recovery/soaks and test more control combinations. Backgrounding closes the controller socket on `ON_STOP` by design.
 - [x] Verified one physical face-button plus dual-stick multi-touch session over Wi-Fi; controls cleared when released.
 - [ ] Repeat multi-touch on both controller layouts and additional input combinations; verify USB input delivery and repeat the cable-recovery/soak checks before native gamepad integration.
