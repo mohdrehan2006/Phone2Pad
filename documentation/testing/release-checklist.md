@@ -3,7 +3,9 @@
 ## Current development baseline (2027-01-01)
 
 - [x] Latest `main` audited at `c24ab3068eb53ac95e06aae05b1935ebd2f96db8`; no changes were made to PR #11 or #12.
-- [x] Android debug build and JVM tests passed on the current `codex/controller-ui-4k` worktree (14 tests); Windows companion tests passed (35 tests, Python 3.14.11).
+- [x] Android debug build and all 14 JVM tests passed. The APK hash matched the installed build on the Pixel 7a. All 36 Windows companion tests passed.
+- [x] Built the Android instrumentation test APK. Running it on an Android device remains pending.
+- [x] Built and extracted the preview ZIP on the development laptop. Verified archive integrity, APK hash, both Windows launchers, the two bundled presets and Tk dashboard startup for both transport selections.
 - [x] Latest remote UI and joystick responsiveness work, including PlayStation shoulder/face spacing and Xbox Guide settings toggle, is on PR #13 at `7396f51`; the responsiveness APK was installed on the authorized Pixel 7a.
 - [x] Inspected PlayStation and Xbox in landscape on the Pixel 7a: system bars hidden, no visible control collisions, PlayStation gear and Xbox Guide long-press both opened and closed settings.
 - [x] Reduced analog lag risk in code: stick cap snaps to the held pointer and springs only on release; continuous network snapshots coalesce at a 16 ms active cadence while button edges are preserved. Build and 14/14 JVM tests pass.

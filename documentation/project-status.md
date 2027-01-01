@@ -4,7 +4,7 @@ Last reviewed: 2027-01-01. The latest Android and Windows development version in
 
 ## Current work branch
 
-`codex/controller-ui-4k` is based on the latest `main` commit `c24ab30` and includes the 4K controller layouts and latest cosmetic work (PR #13, latest code commit `7396f51`). It updates PlayStation shoulder, D-pad, face, stick and compact middle-row positions and moves Xbox LT/RT above LB/RB. It removes extra toolbar chrome during play while preserving settings and layout editing. On 2027-01-01, the Android debug build and all 14 JVM tests passed; the Windows companion suite passed 35/35 on Python 3.14.11. The responsiveness build was installed and launched on the Pixel 7a, and the user reported that the joystick feels better. A new state test confirms an individual button release preserves other held controls. Physical multi-touch, quantitative latency and sustained-session measurements remain pending.
+`codex/controller-ui-4k` is based on `main` commit `c24ab30` and includes the 4K controller layouts in PR #13. It updates the PlayStation shoulders, D-pad, face buttons, sticks and compact middle row, and moves Xbox LT/RT above LB/RB. On 2027-01-01, the Android debug build, all 14 JVM tests and all 36 Windows companion tests passed. The APK hash matched the build already installed on the Pixel 7a. The Android instrumentation APK built successfully. Device execution of the instrumentation test and the remaining acceptance tests are pending.
 
 | Phase | Development status | Outstanding validation / decision |
 | --- | --- | --- |
@@ -13,13 +13,13 @@ Last reviewed: 2027-01-01. The latest Android and Windows development version in
 | 2 Local interaction | Atomic face combinations, multi-touch union, independent touch release, neutral release, tilt calibration and keep-screen-on while controller is foreground. User confirmed one Wi-Fi test with a face button and both sticks held/moved together and released independently. | Repeat more input combinations and on USB; sustained awake-screen trial, background/rotation and sensor accuracy. |
 | 3 Customisation | Android drag/resize/opacity and named profiles; visual click-to-bind Windows editor with independent layouts and presets. | Normal-desktop editor acceptance and complete profile roundtrip testing. |
 | 4 Windows companion | Unified dark dashboard, inline QR, four diagnostic slots, output controls, logs and CSV export. | Full live-control coverage and multi-phone acceptance. |
-| 5 Transport | QR-only authenticated TCP, Wi-Fi and USB cable mode via authorized ADB; receiver watchdog and reconnect diagnostics. Wi-Fi and USB each passed one five-minute foreground connection soak. Two USB reconnect cycles recovered; the latest required the user to accept Android's USB-debugging prompt, after which the ADB reverse mapping and Player 1 session returned. Button/stick input and multi-touch were user-confirmed over Wi-Fi; button/stick and D-pad/trigger input were user-confirmed over USB. | Repeat cable recovery and soaks; test stale QR and capacity UI scenarios. Keep firewall access limited to trusted networks. |
-| 6 Mapping | Windows scan-code input, configurable keyboard/mouse mapping, visual picker, default and TekkenPlay presets. | Repeat keyboard game and combo tests; confirm disarm behavior. |
+| 5 Transport | QR-only authenticated TCP, Wi-Fi and USB cable mode via authorized ADB. Wi-Fi and USB each passed one five-minute foreground soak. Multiple USB reconnects restored the relay and Player 1, including one recovery after USB debugging authorization. The user confirmed Wi-Fi multi-touch and USB button, stick, D-pad and trigger inputs. | Longer soaks, Wi-Fi interrupt recovery, and stale QR and capacity scenarios. |
+| 6 Mapping | Windows scan-code input, visual mapping editor, default and TekkenPlay presets. A physical USB disconnect disarmed keyboard output in the companion, and reconnect kept it disarmed. | Observe mapped key release in Windows, test F12 and repeat gameplay and combo checks. |
 | 7 Virtual gamepad | Optional virtual Xbox adapter mock-tested; no kernel driver bundled. | Select maintained signed backend and verify actual Windows recognition and licensing. |
 | 8 Gameplay | User reported keyboard-mode browser gameplay working. | Validate latest combo update in real game; test native controller if supported later. |
 | 9 Performance | RTT, receiver intervals, sequence diagnostics and CSV; continuous stick samples now coalesce to the newest state and use a 16 ms active sample cadence. | Install and measure on Pixel/PC; define latency, reliability and battery benchmark. |
 | 10 Advanced | Tilt, calibration, profiles and four independent diagnostic sessions; output selects one slot. | Multiple physical phones and simultaneous gamepad output design. |
-| 11 Release | Setup, source, protocol, security, test plan and debug package available locally. | CI/instrumentation testing, fresh-machine install, owner acceptance, licensing and versioned release. |
+| 11 Release | Verified preview ZIP with the debug APK, Windows companion, two mapping presets and updated setup. The extracted Tk dashboard started in both connection modes on the development laptop. | Run instrumentation on device, validate on a fresh Windows setup, and obtain owner acceptance and licensing decisions before a versioned release. |
 
 ## Validation recorded
 
@@ -42,4 +42,4 @@ Last reviewed: 2027-01-01. The latest Android and Windows development version in
 
 ## Next steps
 
-Use the [release and validation checklist](testing/release-checklist.md) and [end-to-end plan](testing/end-to-end.md). Stability is next: verify USB input delivery, repeat cable recovery and sustained-session checks, and test stale-input release across more control combinations. Defer native gamepad integration until these stability checks are complete; it still needs a separate signed backend, licensing and Windows recognition decision.
+When the phone is available, verify Windows key release during a USB unplug and test F12 in a blank text editor. Then repeat Wi-Fi recovery and test both layouts with the latest APK in a game. The remaining production checks are in the [release and validation checklist](testing/release-checklist.md) and [end-to-end plan](testing/end-to-end.md).
