@@ -1,6 +1,6 @@
 # Windows companion
 
-Run start.bat from a normal Windows desktop session. It prefers USB cable if one authorized wired ADB phone is attached, otherwise starts Wi-Fi. Use the Wi-Fi / USB cable buttons to select a transport after stopping the receiver. You can also run python app.py --pair for Wi-Fi, or start-usb.bat for explicit USB. Python 3.10 or newer with Tk is sufficient for connectivity, live diagnostics and native Windows keyboard/mouse output. No administrative rights should be needed. Use a private trusted LAN only.
+Run start.bat from a normal Windows desktop session. It starts Wi-Fi pairing explicitly, even when an authorized USB-debugging phone is attached. Use start-usb.bat for explicit USB, or use the Wi-Fi / USB cable buttons to select a transport after stopping the receiver. You can also run python app.py --pair for Wi-Fi. Python 3.10 or newer with Tk is sufficient for connectivity, live diagnostics and native Windows keyboard/mouse output. No administrative rights should be needed. Use a private trusted LAN only.
 
 ## Connection troubleshooting
 

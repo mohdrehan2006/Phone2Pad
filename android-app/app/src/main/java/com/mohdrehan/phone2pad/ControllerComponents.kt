@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -1240,8 +1241,17 @@ private fun AnalogStick(
     showLabel: Boolean = true
 ) {
     val pressFeedback = rememberInputFeedback(input)
-    val animatedX by animateFloatAsState(value.x, spring(dampingRatio = 0.72f, stiffness = 410f), label = "$label stick X return")
-    val animatedY by animateFloatAsState(value.y, spring(dampingRatio = 0.72f, stiffness = 410f), label = "$label stick Y return")
+    var isDragging by remember(label) { mutableStateOf(false) }
+    val animatedX by animateFloatAsState(
+        targetValue = if (isDragging) value.x else 0f,
+        animationSpec = if (isDragging) snap() else spring(dampingRatio = 0.72f, stiffness = 520f),
+        label = "$label stick X"
+    )
+    val animatedY by animateFloatAsState(
+        targetValue = if (isDragging) value.y else 0f,
+        animationSpec = if (isDragging) snap() else spring(dampingRatio = 0.72f, stiffness = 520f),
+        label = "$label stick Y"
+    )
     Box(
         modifier = modifier
             .shadow(18.dp, CircleShape, clip = false)
@@ -1250,6 +1260,7 @@ private fun AnalogStick(
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     down.consume()
+                    isDragging = true
                     val center = Offset(size.width / 2f, size.height / 2f)
                     val radius = minOf(size.width, size.height).toFloat() * 0.34f
                     var moved = false
@@ -1263,6 +1274,7 @@ private fun AnalogStick(
                         val y = (-dy * scale / radius).coerceIn(-1f, 1f)
                         moved = moved || hypot(x, y) > 0.14f
                         val deadZone = if (hypot(x, y) < input.stickDeadZone) Offset.Zero else Offset(x, y)
+                        // Snap while held; spring only when the pointer is released.
                         onValue(deadZone)
                         val nextClickHeld = !moved
                         if (nextClickHeld && !clickHeld) {
@@ -1286,6 +1298,7 @@ private fun AnalogStick(
                     } finally {
                         onValue(Offset.Zero)
                         if (clickHeld) onClick(false)
+                        isDragging = false
                     }
                 }
             }
