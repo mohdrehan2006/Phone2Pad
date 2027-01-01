@@ -21,6 +21,7 @@
 - [x] User confirmed the Windows dashboard tracked USB button/stick movement and cleared each after release.
 - [x] User confirmed all eight D-pad directions and both L2/R2 trigger inputs appeared in the dashboard over USB.
 - [x] On the Pixel 7a over USB, an ADB touch held Xbox A while the app was sent to the background. The receiver logged Player 1 disconnecting and authenticated again when the app returned to the foreground. The button appeared neutral on return.
+- [x] Repeated physical USB cable removal and reconnection on the Pixel 7a. The companion logged Player 1 disconnecting and automatically authenticating again. The user confirmed the dashboard cleared a held button when the cable was removed.
 - [x] Windows regression test confirms that disconnect releases a held keyboard mapping through a mock injector and that fresh input after reconnect leaves output disabled. The Windows suite passed 36 tests.
 - [ ] Confirm that a physical cable unplug during a held control releases a real Windows key and keeps output disarmed after reconnect.
 - [ ] Repeat cable recovery/soaks and test more control combinations. Backgrounding closes the controller socket on `ON_STOP` by design.
@@ -93,7 +94,7 @@
 - [x] Wi-Fi troubleshooting: confirmed phone/PC same subnet and local receiver bind; user-approved Private inbound TCP 45820 rule verified. Managed terminal listener did not receive Wi-Fi TCP; normal desktop launch succeeded. Never disable firewall or expose public networks.
 - [x] Actual updated Android app USB QR pairing and heartbeat verified on Realme P1; test client cleanup verified.
 - [x] Receiver stop observed in local log; Phone2Pad ADB reverse mapping removed.
-- [ ] Confirm physical cable disconnect/reconnect while the companion remains open.
+- [x] Confirmed physical cable disconnect/reconnect while the companion remained open.
 - [ ] Test QR cancellation, unrelated QR, expired QR after receiver restart and re-pair; verify no manual token entry and no credential persistence.
 - [ ] Verify PS/Xbox arrows and default spacing at target resolutions; Edit → Reset if an old saved custom layout overlaps.
 - [ ] Confirm each button, hold/release, all eight D-pad directions, both sticks, triggers and simultaneous multi-touch; no stuck state after finger lift, background, lock or rotation.
