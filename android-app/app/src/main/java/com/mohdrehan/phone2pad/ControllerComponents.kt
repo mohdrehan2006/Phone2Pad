@@ -366,7 +366,7 @@ fun XboxControllerScreen(connection: ConnectionConfig?, onBack: () -> Unit) {
                 brandMark = "xbox",
                 onLongPress = {
                     input.setButton(ControllerButton.GUIDE, false)
-                    showSettings = true
+                    showSettings = !showSettings
                 }
             )
 
