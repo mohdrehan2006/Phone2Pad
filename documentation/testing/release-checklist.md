@@ -18,7 +18,8 @@
 - [x] User confirmed a face button and both sticks appeared together in the Windows dashboard over Wi-Fi, and each cleared correctly when released.
 - [x] One USB cable unplug/reconnect recovered: ADB returned, the exact `tcp:45820` reverse mapping was restored, and Player 1 re-authenticated.
 - [x] Completed one five-minute USB foreground soak: all 11 checks kept the Pixel on ADB, the reverse mapping active, and Player 1 established.
-- [ ] Verify actual button/stick input delivery over USB and repeat cable recovery/soaks. Backgrounding closes the controller socket on `ON_STOP` by design.
+- [x] User confirmed the Windows dashboard tracked USB button/stick movement and cleared each after release.
+- [ ] Repeat cable recovery/soaks and test more control combinations. Backgrounding closes the controller socket on `ON_STOP` by design.
 - [x] Verified one physical face-button plus dual-stick multi-touch session over Wi-Fi; controls cleared when released.
 - [ ] Repeat multi-touch on both controller layouts and additional input combinations; verify USB input delivery and repeat the cable-recovery/soak checks before native gamepad integration.
 
