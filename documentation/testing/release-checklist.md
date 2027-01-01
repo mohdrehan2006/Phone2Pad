@@ -15,9 +15,10 @@
 - [x] Repeated Wi-Fi QR session authenticated Player 1 at 21:32:26.
 - [x] Completed one five-minute foreground Wi-Fi TCP soak: Player 1 authenticated at 22:02:09 and all 11 checks stayed established from PC `192.168.1.10` to Pixel `192.168.1.6`, with no disconnect or re-authentication. Windows currently labels the network Public; no Public-profile inbound rule was added.
 - [x] User confirmed the Windows dashboard responded to stick/button movement over the foreground Wi-Fi session.
-- [ ] Test simultaneous physical multi-touch, repeat the soak, and verify USB cable recovery. Backgrounding closes the controller socket on `ON_STOP` by design.
-- [ ] Test simultaneous physical button + dual-stick multi-touch and verify full release on the Pixel/PC.
-- [ ] Continue with physical stability checks before native gamepad integration: USB cable recovery, sustained Wi-Fi/USB sessions, and physical multi-touch/input release.
+- [x] User confirmed a face button and both sticks appeared together in the Windows dashboard over Wi-Fi, and each cleared correctly when released.
+- [ ] Repeat other multi-touch combinations and the soak; verify USB cable recovery. ADB currently reports no USB device attached. Backgrounding closes the controller socket on `ON_STOP` by design.
+- [x] Verified one physical face-button plus dual-stick multi-touch session over Wi-Fi; controls cleared when released.
+- [ ] Repeat multi-touch on both controller layouts and additional input combinations; continue USB cable recovery and sustained Wi-Fi/USB checks before native gamepad integration.
 
 ## Verified in this development revision (2026-12-27)
 
@@ -77,7 +78,7 @@
 - [x] Install the 4K layout build on the Pixel 7a and inspect both layouts in landscape. Immersive system bars are hidden; the added toolbar no longer covers the controller.
 - [x] Verify PlayStation gear and Xbox Guide long-press toggle settings; edit-layout remains accessible from the panel.
 - [x] Reinstall the newest cosmetic pass (filled D-pad arrowheads, hidden idle combo markers, brighter PS logo), fix the PlayStation Triangle/R1 collision, and inspect both layouts on the Pixel 7a.
-- [ ] Verify the connected controls and Windows desktop dashboard with the updated APK and companion; preserve the pending multi-touch, Wi-Fi/USB recovery and game-output checks above.
+- [ ] Verify remaining input combinations and game output with the updated APK and companion; preserve the pending USB recovery and repeated-session checks above.
 
 ## Priority 1 — physical connection and controls
 
