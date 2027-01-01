@@ -1,5 +1,13 @@
 # Release and validation checklist
 
+## Current development baseline (2027-01-01)
+
+- [x] Latest `main` audited at `c24ab3068eb53ac95e06aae05b1935ebd2f96db8`; no changes were made to PR #11 or #12.
+- [x] Android debug build and JVM tests passed on the current `codex/controller-ui-4k` worktree (12 tests); Windows companion tests passed (35 tests, Python 3.14.11).
+- [x] Latest UI changes committed as `8405d37` and pushed to the existing PR #13 branch.
+- [ ] Reinstall and inspect the newest cosmetic Android pass. ADB currently reports the connected Pixel 7a as unauthorized; the prior 4K build was installed and inspected.
+- [ ] Continue with physical stability checks before native gamepad integration: USB cable recovery, sustained Wi-Fi/USB sessions, and physical multi-touch/input release.
+
 ## Verified in this development revision (2026-12-27)
 
 - [x] Android debug build successful in Android Studio; installed and launched on Realme P1 (RMX3870).

@@ -1,10 +1,10 @@
 # Project status - development preview
 
-Last reviewed: 2026-12-31. The latest Android and Windows development version includes the following changes. Individual software tests and reported hands-on observations are distinct from full release acceptance.
+Last reviewed: 2027-01-01. The latest Android and Windows development version includes the following changes. Individual software tests and reported hands-on observations are distinct from full release acceptance.
 
 ## Current work branch
 
-`codex/controller-ui-4k` is based on the latest `main` commit `c24ab30`. It updates the PlayStation screen to the current 4K reference (L2/R2 above L1/R1, revised D-pad, face cluster, stick and compact middle-row positions) and moves Xbox LT/RT above LB/RB. It removes extra toolbar chrome during play while preserving settings and layout editing. The shared reference images are kept in `documentation/design/references/`. Android debug build passed with 12/12 unit tests, the Windows companion suite passed 35/35 on Python 3.14.11, and the Pixel 7a was upgraded and visually checked in landscape for both controller screens and settings access. A final cosmetic pass (filled D-pad arrows, hidden idle combo markers, brighter PS mark) is built and tested but awaits a reinstall/visual check. Full simultaneous multi-touch, pairing, and gameplay tests remain pending.
+`codex/controller-ui-4k` is based on the latest `main` commit `c24ab30` and currently points to `8405d37` (PR #13). It updates the PlayStation screen to the current 4K reference (L2/R2 above L1/R1, revised D-pad, face cluster, stick and compact middle-row positions) and moves Xbox LT/RT above LB/RB. It removes extra toolbar chrome during play while preserving settings and layout editing. The shared reference images are kept in `documentation/design/references/`. On 2027-01-01, the Android debug build and 12/12 unit tests passed; the Windows companion suite passed 35/35 on Python 3.14.11. An earlier 4K build was installed and visually checked on the Pixel 7a in landscape for both controller screens and settings access. The latest cosmetic pass (filled D-pad arrows, hidden idle combo markers, brighter PS mark) is built and tested but awaits a reinstall/visual check because ADB currently reports the connected Pixel 7a as unauthorized. Full simultaneous multi-touch, pairing, and gameplay tests remain pending.
 
 | Phase | Development status | Outstanding validation / decision |
 | --- | --- | --- |
@@ -31,4 +31,4 @@ Last reviewed: 2026-12-31. The latest Android and Windows development version in
 
 ## Next steps
 
-Use the [release and validation checklist](testing/release-checklist.md) and [end-to-end plan](testing/end-to-end.md). Prioritize the latest visual mapping and face-button game test, repeated cable recovery and sustained Wi-Fi/USB reliability. Native gamepad support requires a separate driver/backend decision.
+Use the [release and validation checklist](testing/release-checklist.md) and [end-to-end plan](testing/end-to-end.md). Stability is next: authorize the Pixel and install the latest build, then verify repeated USB cable recovery, sustained Wi-Fi/USB sessions, stale-input release and physical multi-touch. Defer native gamepad integration until these stability checks are complete; it still needs a separate signed backend, licensing and Windows recognition decision.
