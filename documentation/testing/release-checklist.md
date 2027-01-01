@@ -28,6 +28,8 @@
 - [x] Windows regression test confirms that disconnect releases a held keyboard mapping through a mock injector and that fresh input after reconnect leaves output disabled. The Windows suite passed 36 tests.
 - [x] Physical USB keyboard smoke test on Pixel 7a: with keyboard output armed, Xbox A produced two spaces in a blank Notepad tab. On cable removal, the companion disarmed and recovered the session without rearming. After reconnect, Windows reported Space up and the tab stayed at two spaces.
 - [x] User confirmed that pressing F12 while keyboard output was enabled changed the companion to Output disabled on the connected Pixel and Windows setup.
+- [x] Windows XInput recognized the virtual Xbox controller using the existing ViGEmBus driver and vgamepad 0.2.0. A, left stick and right trigger registered and returned to neutral in a local smoke test.
+- [x] User confirmed movement and attacks worked in Dragon Ball FighterZ using virtual Xbox over Wi-Fi.
 - [x] Wi-Fi recovery on Pixel 7a: user reported automatic reconnection after switching Wi-Fi off and back on. The companion logged a timeout and Player 1 authentication again; the resulting TCP connection was established over Wi-Fi.
 - [ ] Repeat cable recovery/soaks and test more control combinations. Backgrounding closes the controller socket on `ON_STOP` by design.
 - [x] Verified one physical face-button plus dual-stick multi-touch session over Wi-Fi; controls cleared when released.
@@ -112,7 +114,7 @@
 - [ ] Repeat real keyboard/mouse mapping and all rapid face-button combinations, and verify stale-state disarming.
 - [ ] Measure sustained Wi-Fi and USB session reliability, RTT, sequence gaps, recovery and battery over a defined trial; CSV is diagnostic, not screen-to-game latency.
 - [ ] Test up to four physical phones and independent slots.
-- [ ] Review maintained signed virtual-gamepad backend, license and compatibility; approve installation separately. Test Windows controller recognition and games before claiming native gamepad support.
+- [ ] Evaluate a maintained virtual-gamepad backend and distribution licensing. Test additional games, complete control coverage and sustained sessions.
 
 ## Priority 3 — release readiness
 

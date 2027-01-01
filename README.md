@@ -2,7 +2,7 @@
 
 Phone2Pad turns an Android phone into a Windows PC controller, with responsive PlayStation-style and Xbox-style layouts, QR-only pairing, authenticated input streaming and a Windows diagnostics and input-mapping companion.
 
-**Development preview:** Android builds and installs on a physical phone. Windows loopback, physical USB transport, and Android Gradle JVM tests pass. Real USB and Wi-Fi pairing and keyboard-mode browser gameplay have been reported working. Sustained reliability, full simultaneous physical touch coverage and native gamepad recognition remain pending.
+**Development preview:** Android builds and installs on a physical phone. USB and Wi-Fi pairing have been verified. Windows recognized the virtual Xbox controller on the development laptop, and the user reported movement and attacks working in Dragon Ball FighterZ. Extended reliability and broader device and game compatibility remain pending.
 
 ## Quick start
 
@@ -27,7 +27,7 @@ Install Android SDK Platform Tools on the PC, enable USB debugging on the phone,
 | Pairing | QR-only interface, random secret, HMAC challenge-response, acknowledgements, heartbeat and reconnect |
 | Companion | Four diagnostic player slots, live input display, profile editor and CSV diagnostics |
 | Customisation | Layout move/resize/opacity, named profiles, JSON import/export, click-to-bind PC mapping editor and presets |
-| Output | Keyboard/mouse gameplay reported working by user; optional virtual Xbox adapter mock-tested only |
+| Output | Keyboard/mouse output and optional virtual Xbox output; the user confirmed movement and attacks in Dragon Ball FighterZ using virtual Xbox |
 | Safety | Explicit arming, stale/disconnect/overflow failsafe, F12 |
 | Verification | 36 Windows tests and 14 Android JVM tests passed. The APK matches the build checked on Pixel 7a. Wi-Fi and USB pairing, USB reconnect and output disarming have been verified. See the release checklist for remaining hardware tests. |
 
