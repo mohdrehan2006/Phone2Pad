@@ -16,7 +16,7 @@
 - [x] Completed one five-minute foreground Wi-Fi TCP soak: Player 1 authenticated at 22:02:09 and all 11 checks stayed established from PC `192.168.1.10` to Pixel `192.168.1.6`, with no disconnect or re-authentication. Windows currently labels the network Public; no Public-profile inbound rule was added.
 - [x] User confirmed the Windows dashboard responded to stick/button movement over the foreground Wi-Fi session.
 - [x] User confirmed a face button and both sticks appeared together in the Windows dashboard over Wi-Fi, and each cleared correctly when released.
-- [x] One USB cable unplug/reconnect recovered: ADB returned, the exact `tcp:45820` reverse mapping was restored, and Player 1 re-authenticated.
+- [x] Two USB cable reconnect cycles recovered: the first restored ADB, reverse mapping and Player 1; the second required accepting Android’s USB-debugging prompt, then restored the mapping and session.
 - [x] Completed one five-minute USB foreground soak: all 11 checks kept the Pixel on ADB, the reverse mapping active, and Player 1 established.
 - [x] User confirmed the Windows dashboard tracked USB button/stick movement and cleared each after release.
 - [x] User confirmed all eight D-pad directions and both L2/R2 trigger inputs appeared in the dashboard over USB.
