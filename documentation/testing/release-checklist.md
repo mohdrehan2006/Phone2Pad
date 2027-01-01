@@ -13,7 +13,8 @@
 - [ ] Compare physical joystick tracking and RTT on the Pixel over both transports; no physical latency result is claimed yet.
 - [x] Wi-Fi receiver bound to `192.168.1.10:45820`; explicit Wi-Fi launch logged an authenticated Player 1 session. No firewall changes were needed. The normal `start.bat` launcher now starts Wi-Fi explicitly; `start-usb.bat` remains USB-only.
 - [x] Repeated Wi-Fi QR session authenticated Player 1 at 21:32:26.
-- [ ] Verify a sustained Wi-Fi session and input delivery with Phone2Pad kept foregrounded. The previous soak authenticated and re-authenticated, then closed at 21:51:58 after the user switched apps; Android closes the controller socket on `ON_STOP` by design. Windows currently labels the network Public, so do not add a Public-profile inbound rule.
+- [x] Completed one five-minute foreground Wi-Fi TCP soak: Player 1 authenticated at 22:02:09 and all 11 checks stayed established from PC `192.168.1.10` to Pixel `192.168.1.6`, with no disconnect or re-authentication. Windows currently labels the network Public; no Public-profile inbound rule was added.
+- [ ] Verify actual button and stick values arriving in the PC dashboard during a foreground session; repeat the soak and test USB cable recovery. Backgrounding closes the controller socket on `ON_STOP` by design.
 - [ ] Test simultaneous physical button + dual-stick multi-touch and verify full release on the Pixel/PC.
 - [ ] Continue with physical stability checks before native gamepad integration: USB cable recovery, sustained Wi-Fi/USB sessions, and physical multi-touch/input release.
 
