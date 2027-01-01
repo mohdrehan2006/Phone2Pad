@@ -4,8 +4,8 @@
 
 - [x] Latest `main` audited at `c24ab3068eb53ac95e06aae05b1935ebd2f96db8`; no changes were made to PR #11 or #12.
 - [x] Android debug build and JVM tests passed on the current `codex/controller-ui-4k` worktree (12 tests); Windows companion tests passed (35 tests, Python 3.14.11).
-- [x] Latest PlayStation shoulder/face spacing fix committed as `85c28bc`; the final debug APK was installed on the authorized Pixel 7a.
-- [x] Inspected PlayStation and Xbox in landscape on the Pixel 7a: system bars hidden, no visible control collisions, PlayStation gear and Xbox Guide long-press both opened settings.
+- [x] Latest UI work, including PlayStation shoulder/face spacing and Xbox Guide settings toggle, committed as `2c41433`; the debug APK was installed on the authorized Pixel 7a.
+- [x] Inspected PlayStation and Xbox in landscape on the Pixel 7a: system bars hidden, no visible control collisions, PlayStation gear and Xbox Guide long-press both opened and closed settings.
 - [ ] Continue with physical stability checks before native gamepad integration: USB cable recovery, sustained Wi-Fi/USB sessions, and physical multi-touch/input release.
 
 ## Verified in this development revision (2026-12-27)
@@ -64,7 +64,7 @@
 - [x] Windows companion suite passed 35/35 on Python 3.14.11; the companion requires Python 3.10+ with Tk.
 - [x] Built the debug bundle with the APK and complete Windows companion source.
 - [x] Install the 4K layout build on the Pixel 7a and inspect both layouts in landscape. Immersive system bars are hidden; the added toolbar no longer covers the controller.
-- [x] Verify PlayStation gear opens settings and Xbox Guide long-press opens settings; edit-layout remains accessible from the panel.
+- [x] Verify PlayStation gear and Xbox Guide long-press toggle settings; edit-layout remains accessible from the panel.
 - [x] Reinstall the newest cosmetic pass (filled D-pad arrowheads, hidden idle combo markers, brighter PS logo), fix the PlayStation Triangle/R1 collision, and inspect both layouts on the Pixel 7a.
 - [ ] Verify the connected controls and Windows desktop dashboard with the updated APK and companion; preserve the pending multi-touch, Wi-Fi/USB recovery and game-output checks above.
 

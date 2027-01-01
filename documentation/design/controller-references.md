@@ -20,4 +20,4 @@ Use these images as visual references. Implement the UI as independently interac
 
 ## On-screen controls
 
-The controller screens hide the app toolbar during play so it does not cover the references. Android Back exits the controller screen. The PlayStation center gear opens settings; holding the Xbox Guide button opens the same settings panel. Both screens retain the layout editor through **Edit layout** in settings.
+The controller screens hide the app toolbar during play so it does not cover the references. Android Back exits the controller screen. The PlayStation center gear toggles settings; holding the Xbox Guide button toggles the same settings panel. Both screens retain the layout editor through **Edit layout** in settings.
