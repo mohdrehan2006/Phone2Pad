@@ -13,7 +13,7 @@
 - [ ] Compare physical joystick tracking and RTT on the Pixel over both transports; no physical latency result is claimed yet.
 - [x] Wi-Fi receiver bound to `192.168.1.10:45820`; explicit Wi-Fi launch logged an authenticated Player 1 session. No firewall changes were needed. The normal `start.bat` launcher now starts Wi-Fi explicitly; `start-usb.bat` remains USB-only.
 - [x] Repeated Wi-Fi QR session authenticated Player 1 at 21:32:26.
-- [ ] Verify a sustained Wi-Fi session and input delivery; the peer closed this session at 21:34:11 and the cause is unknown. Windows currently labels the network Public, so do not add a Public-profile inbound rule.
+- [ ] Verify a sustained Wi-Fi session and input delivery. The latest soak authenticated at 21:49:58, re-authenticated at 21:51:09 after one short disconnect, then the peer closed at 21:51:58 before the five-minute check completed. Confirm the app stays foregrounded and determine the close reason. Windows currently labels the network Public, so do not add a Public-profile inbound rule.
 - [ ] Test simultaneous physical button + dual-stick multi-touch and verify full release on the Pixel/PC.
 - [ ] Continue with physical stability checks before native gamepad integration: USB cable recovery, sustained Wi-Fi/USB sessions, and physical multi-touch/input release.
 
