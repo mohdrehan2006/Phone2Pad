@@ -8,6 +8,7 @@
 - [x] Inspected PlayStation and Xbox in landscape on the Pixel 7a: system bars hidden, no visible control collisions, PlayStation gear and Xbox Guide long-press both opened and closed settings.
 - [x] Reduced analog lag risk in code: stick cap snaps to the held pointer and springs only on release; continuous network snapshots coalesce at a 16 ms active cadence while button edges are preserved. Build and 13/13 JVM tests pass.
 - [x] Installed and launched the responsiveness build on the Pixel 7a.
+- [x] User reports the joystick feels better after the update; this is a subjective hands-on result, not a measured latency benchmark.
 - [ ] Compare physical joystick tracking and RTT on the Pixel over both transports; no physical latency result is claimed yet.
 - [x] Wi-Fi receiver bound to `192.168.1.10:45820`; explicit Wi-Fi launch logged an authenticated Player 1 session. No firewall changes were needed. The normal `start.bat` launcher now starts Wi-Fi explicitly; `start-usb.bat` remains USB-only.
 - [ ] Repeat Wi-Fi QR pairing on the Pixel and verify a sustained session and input delivery. Windows currently labels the network Public, so do not add a Public-profile inbound rule.
